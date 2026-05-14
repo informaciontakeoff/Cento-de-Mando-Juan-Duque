@@ -1,0 +1,2313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Centro de Mando 2.0 · Juan Duque</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{color-scheme:light;
+--br:#E31E24;--bd:#0a0a0b;--brl:rgba(227,30,36,.1);
+--ind:#6366F1;--pink:#EC4899;--eme:#10B981;--amb:#F59E0B;--ros:#F43F5E;
+--n900:#0f1115;--n600:#4a4f57;--n400:#8a909a;--n200:#e5e7eb;--n100:#f3f4f6;--n50:#f9fafb;
+--ios-bg:#F2F2F7;--ios-card:#FFFFFF;--ios-sep:rgba(60,60,67,.12);--ios-fill:rgba(120,120,128,.12);
+--r-sm:10px;--r-md:16px;--r-lg:20px;--r-xl:28px;
+--sh-card:0 2px 14px rgba(0,0,0,.07),0 1px 3px rgba(0,0,0,.04);
+--sh-el:0 6px 28px rgba(0,0,0,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue','Inter',sans-serif;background:var(--ios-bg);color:var(--n900);display:flex;min-height:100vh;font-size:14px;-webkit-font-smoothing:antialiased;}
+
+/* ── SIDEBAR ── */
+#sb{width:224px;min-width:224px;background:var(--bd);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto;}
+.sb-head{padding:22px 18px 16px;border-bottom:1px solid rgba(255,255,255,.06);}
+.sb-brand{font-size:8px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:6px;}
+.sb-title{font-size:20px;font-weight:900;color:var(--br);line-height:1;letter-spacing:-.02em;text-transform:uppercase;}
+.sb-sub{font-size:10px;color:rgba(255,255,255,.35);margin-top:4px;font-weight:600;letter-spacing:.04em;}
+.sb-nav{flex:1;padding:12px 10px;}
+.ni{display:flex;align-items:center;gap:10px;padding:10px 12px;color:rgba(255,255,255,.45);cursor:pointer;font-size:12px;font-weight:600;transition:all .18s;border-radius:12px;margin-bottom:2px;user-select:none;}
+.ni:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.8);}
+.ni.active{background:var(--br);color:#fff;box-shadow:0 4px 14px rgba(227,30,36,.35);}
+.ni-icon{font-size:16px;width:22px;text-align:center;}
+.ni-badge{margin-left:auto;background:rgba(255,255,255,.25);color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:10px;min-width:18px;text-align:center;}
+.ni.active .ni-badge{background:rgba(255,255,255,.3);}
+.sb-foot{padding:12px 18px;border-top:1px solid rgba(255,255,255,.06);font-size:9px;color:rgba(255,255,255,.25);font-weight:600;letter-spacing:.04em;text-transform:uppercase;}
+#sb-tour-tag{display:flex;align-items:center;gap:6px;padding:8px 12px;margin:4px 10px 0;background:rgba(227,30,36,.15);border-radius:10px;border:1px solid rgba(227,30,36,.2);}
+#sb-tour-tag span{font-size:10px;color:rgba(255,255,255,.7);font-weight:700;letter-spacing:.05em;}
+#sb-tour-tag .tour-dot{width:6px;height:6px;border-radius:50%;background:var(--br);animation:pulse 2s ease infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+/* ── MAIN ── */
+#main{margin-left:224px;flex:1;min-height:100vh;}
+.tp{display:none;padding:24px 24px 40px;}
+.tp.active{display:block;}
+
+/* ── PAGE HEADER (iOS Large Title style) ── */
+.ph{margin-bottom:22px;}
+.ph h1{font-size:28px;font-weight:800;color:var(--n900);margin-bottom:4px;letter-spacing:-.03em;line-height:1.1;}
+.ph p{font-size:12px;color:var(--n400);font-weight:500;}
+.ph-row{display:flex;justify-content:space-between;align-items:flex-start;}
+
+/* ── CARDS ── */
+.card{background:var(--ios-card);border-radius:var(--r-lg);box-shadow:var(--sh-card);border:none;padding:20px;}
+.card-el{background:var(--ios-card);border-radius:var(--r-lg);box-shadow:var(--sh-el);border:none;padding:20px;}
+.ct{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--n400);margin-bottom:12px;}
+
+/* ── KPI CARDS ── */
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-bottom:20px;}
+.kc{background:var(--ios-card);border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh-card);}
+.kl{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--n400);margin-bottom:6px;}
+.kv{font-size:26px;font-weight:900;line-height:1;margin-bottom:4px;letter-spacing:-.03em;}
+.kd{font-size:10px;font-weight:700;}
+.kd.p{color:var(--eme);}.kd.n{color:var(--ros);}.kd.z{color:var(--n400);}
+
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.mb14{margin-bottom:14px;}.mb18{margin-bottom:18px;}.mb20{margin-bottom:20px;}
+
+/* ── iOS TABLE ── */
+.tw{overflow-x:auto;border-radius:var(--r-lg);background:var(--ios-card);box-shadow:var(--sh-card);}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{text-align:left;padding:9px 14px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--n400);border-bottom:1px solid var(--ios-sep);background:var(--n50);}
+th:first-child{border-radius:var(--r-lg) 0 0 0;}th:last-child{border-radius:0 var(--r-lg) 0 0;}
+td{padding:11px 14px;border-bottom:1px solid var(--ios-sep);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--n50);}
+tr.done td{opacity:.38;text-decoration:line-through;}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;}
+.b-alta{background:rgba(244,63,94,.1);color:#C0182A;}
+.b-media{background:rgba(245,158,11,.12);color:#B45309;}
+.b-baja{background:rgba(16,185,129,.1);color:#047857;}
+.b-pend{background:rgba(99,102,241,.1);color:#4338CA;}
+.b-prog{background:rgba(245,158,11,.12);color:#B45309;}
+.b-bloq{background:rgba(244,63,94,.1);color:#C0182A;}
+.b-done{background:rgba(16,185,129,.1);color:#047857;}
+.b-show{background:rgba(99,102,241,.1);color:#4338CA;}
+.b-rel{background:rgba(236,72,153,.1);color:#9D174D;}
+.b-prm{background:rgba(245,158,11,.12);color:#B45309;}
+.b-est{background:rgba(16,185,129,.1);color:#047857;}
+.b-A{background:rgba(99,102,241,.12);color:#4338CA;}
+.b-B{background:rgba(236,72,153,.12);color:#9D174D;}
+.b-C{background:rgba(16,185,129,.12);color:#047857;}
+.b-fut{background:rgba(139,139,139,.1);color:#6B7280;}
+.b-eve{background:rgba(16,185,129,.1);color:#047857;}
+.b-act{background:rgba(99,102,241,.1);color:#4338CA;}
+.b-dor{background:rgba(139,139,139,.1);color:#6B7280;}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:50px;font-size:12px;font-weight:700;cursor:pointer;border:none;transition:all .18s;font-family:inherit;letter-spacing:.01em;}
+.btn-p{background:var(--br);color:#fff;box-shadow:0 4px 14px rgba(227,30,36,.3);}
+.btn-p:hover{background:#c91920;box-shadow:0 2px 8px rgba(227,30,36,.25);}
+.btn-g{background:var(--ios-fill);color:var(--n900);border:none;}
+.btn-g:hover{background:var(--n200);}
+.btn-ok{background:rgba(16,185,129,.12);color:#047857;border:none;padding:5px 12px;font-size:10px;border-radius:50px;}
+.btn-ok:hover{background:var(--eme);color:#fff;}
+.btn-del{background:rgba(244,63,94,.08);color:#C0182A;border:none;padding:5px 12px;font-size:10px;border-radius:50px;}
+.btn-del:hover{background:var(--ros);color:#fff;}
+
+/* ── FORM ── */
+.fr{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fg label{font-size:10px;font-weight:700;color:var(--n600);letter-spacing:.03em;text-transform:uppercase;}
+.fg input,.fg select,.fg textarea{padding:9px 12px;border:1.5px solid var(--n200);border-radius:12px;font-size:12px;font-family:inherit;background:var(--ios-card);color:var(--n900);outline:none;transition:border-color .15s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--br);}
+.fg textarea{resize:vertical;min-height:55px;}
+/* Standalone select (Drive qty) */
+.sel{padding:8px 14px;border:1.5px solid var(--n200);border-radius:50px;font-size:11px;font-weight:700;font-family:inherit;background:var(--ios-card);color:var(--n900);outline:none;cursor:pointer;}
+.sel:focus{border-color:var(--br);}
+
+/* ── FOLDER CARDS (Drive Explorer) ── */
+.fcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;}
+.fc{background:var(--ios-card);border-radius:var(--r-lg);box-shadow:var(--sh-card);padding:16px;cursor:pointer;transition:all .18s;border:1.5px solid transparent;position:relative;overflow:hidden;}
+.fc:hover{box-shadow:var(--sh-el);border-color:var(--brl);transform:translateY(-2px);}
+.fc-age{position:absolute;top:12px;right:12px;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:20px;}
+.fc-age.today{background:rgba(16,185,129,.12);color:#047857;}
+.fc-age.yesterday{background:rgba(245,158,11,.12);color:#B45309;}
+.fc-age.recent{background:rgba(99,102,241,.1);color:#4338CA;}
+.fc-age.older{background:var(--ios-fill);color:var(--n400);}
+.fc-ico{font-size:28px;margin-bottom:10px;display:block;}
+.fc-nm{font-size:13px;font-weight:800;color:var(--n900);line-height:1.3;margin-bottom:6px;padding-right:36px;word-break:break-word;}
+.fc-parent{font-size:9px;font-weight:700;color:var(--n400);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;}
+.fc-dt{font-size:9px;color:var(--n400);font-weight:600;}
+.fc-open{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--br);margin-top:8px;text-decoration:none;}
+.fc-open:hover{opacity:.75;}
+.drive-day-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--n400);margin:18px 0 10px;display:flex;align-items:center;gap:8px;}
+.drive-day-label::after{content:'';flex:1;height:1px;background:var(--n200);}
+
+/* ── INDICADORES: GAUGES (barras horizontales) ── */
+.gauge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
+.gauge-card{background:var(--ios-card);border-radius:var(--r-lg);box-shadow:var(--sh-card);padding:14px 16px 14px;overflow:hidden;}
+.gauge-lbl{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--n400);}
+.gauge-val{font-size:12px;font-weight:800;line-height:1.2;}
+
+/* ── INDICADORES: RANKING CARDS ── */
+.rk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.rk-card{background:var(--ios-card);border-radius:var(--r-md);box-shadow:var(--sh-card);padding:14px;transition:all .18s;}
+.rk-card:hover{box-shadow:var(--sh-el);}
+.rk-card.best{border:1.5px solid rgba(16,185,129,.3);background:rgba(16,185,129,.04);}
+.rk-genre{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--n400);margin-bottom:6px;}
+.rk-rank{font-size:22px;font-weight:900;color:var(--n900);letter-spacing:-.03em;line-height:1;}
+.rk-ch{font-size:10px;font-weight:800;margin-top:4px;}
+
+/* ── INDICADORES: TRACK ROWS ── */
+.tr-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--ios-sep);}
+.tr-row:last-child{border-bottom:none;}
+.tr-pos{font-size:11px;font-weight:900;color:var(--br);min-width:22px;}
+.tr-nm{font-size:11px;font-weight:700;color:var(--n900);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tr-val{font-size:10px;color:var(--n600);white-space:nowrap;}
+
+/* ── iOS Segmented Control ── */
+.seg{background:var(--ios-fill);border-radius:10px;padding:2px;display:inline-flex;gap:2px;}
+.seg-opt{padding:6px 14px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;color:var(--n600);white-space:nowrap;border:none;background:none;font-family:inherit;}
+.seg-opt.active{background:var(--ios-card);color:var(--n900);box-shadow:0 2px 6px rgba(0,0,0,.1);}
+
+/* ── LOADING ── */
+.load{display:flex;align-items:center;justify-content:center;padding:48px;color:var(--n400);font-size:12px;gap:10px;font-weight:600;}
+.spin{width:18px;height:18px;border:2px solid var(--n200);border-top-color:var(--br);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── INSIGHT CARDS ── */
+.ic{display:flex;gap:12px;padding:14px;border-radius:var(--r-md);border-left:3px solid var(--ind);background:rgba(99,102,241,.05);margin-bottom:10px;}
+.ic.warn{border-left-color:var(--amb);background:rgba(245,158,11,.05);}
+.ic.danger{border-left-color:var(--ros);background:rgba(244,63,94,.05);}
+.ic.pos{border-left-color:var(--eme);background:rgba(16,185,129,.05);}
+.ic.brand{border-left-color:var(--br);background:rgba(227,30,36,.05);}
+.ic-ico{font-size:16px;flex-shrink:0;}.ic-ttl{font-size:11px;font-weight:800;margin-bottom:2px;}.ic-body{font-size:11px;color:var(--n600);line-height:1.5;}
+
+/* ── TIMELINE ── */
+.tl{position:relative;padding-left:26px;}
+.tl::before{content:'';position:absolute;left:9px;top:0;bottom:0;width:2px;background:var(--n200);border-radius:2px;}
+.tli{position:relative;margin-bottom:16px;}
+.tld{position:absolute;left:-21px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--ind);border:2px solid var(--ios-bg);box-shadow:0 0 0 2px var(--ind);}
+.tld.show{background:var(--ind);box-shadow:0 0 0 2px var(--ind);}
+.tld.release{background:var(--pink);box-shadow:0 0 0 2px var(--pink);}
+.tld.premios{background:var(--amb);box-shadow:0 0 0 2px var(--amb);}
+.tld.estrategia{background:var(--eme);box-shadow:0 0 0 2px var(--eme);}
+.tld.bloqueado{background:var(--ros);box-shadow:0 0 0 2px var(--ros);}
+.tld.hecho{background:var(--n400);box-shadow:0 0 0 2px var(--n400);opacity:.5;}
+.tl-date{font-size:10px;color:var(--n400);font-weight:700;margin-bottom:2px;letter-spacing:.02em;}
+.tl-title{font-size:13px;font-weight:700;color:var(--n900);}
+.tl-meta{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;}
+
+/* ── MONTH DIVIDER ── */
+.mnd{display:flex;align-items:center;gap:10px;margin:20px 0 12px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--n400);}
+.mnd::after{content:'';flex:1;height:1px;background:var(--n200);}
+
+/* ── BLOQUE HEADERS ── */
+.blq-hdr{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:var(--r-md);margin-bottom:12px;font-size:12px;font-weight:800;letter-spacing:.02em;}
+.blq-A{background:rgba(99,102,241,.08);color:#4338CA;}
+.blq-B{background:rgba(236,72,153,.08);color:#9D174D;}
+.blq-C{background:rgba(16,185,129,.08);color:#047857;}
+.blq-fut{background:rgba(139,139,139,.08);color:var(--n400);}
+
+/* ── CHARTS ── */
+.cw{position:relative;height:190px;}.cw.t{height:260px;}
+
+/* ── CALENDAR EVENTS ── */
+.ev{display:flex;gap:12px;padding:12px 14px;border-radius:var(--r-md);background:var(--ios-card);box-shadow:var(--sh-card);margin-bottom:8px;}
+.ev-db{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;background:rgba(227,30,36,.08);border-radius:10px;padding:6px;text-align:center;}
+.ev-day{font-size:20px;font-weight:900;color:var(--br);line-height:1;letter-spacing:-.02em;}
+.ev-mon{font-size:8px;font-weight:800;text-transform:uppercase;color:var(--br);opacity:.7;}
+.ev-ttl{font-size:13px;font-weight:700;color:var(--n900);}
+.ev-sub{font-size:10px;color:var(--n400);margin-top:2px;}
+.ev-typ{display:inline-block;margin-top:5px;}
+
+/* ── TRACK GRID ── */
+.tkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;}
+.tkc{background:var(--ios-card);border-radius:var(--r-md);padding:16px;box-shadow:var(--sh-card);}
+.tkc.evergreen{border-left:3px solid var(--eme);}
+.tkc.dormant{border-left:3px solid var(--n400);opacity:.6;}
+.tk-ttl{font-size:13px;font-weight:800;margin-bottom:3px;line-height:1.3;}
+.tk-ft{font-size:10px;color:var(--n400);margin-bottom:8px;font-weight:600;}
+.tk-v{font-size:24px;font-weight:900;color:var(--ind);letter-spacing:-.02em;}
+.tk-vl{font-size:9px;color:var(--n400);font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+
+/* ── FILE LIST ── */
+.fi{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:var(--r-md);background:var(--ios-card);box-shadow:var(--sh-card);margin-bottom:7px;}
+.fi:hover{background:var(--n50);}
+.fi-ico{font-size:18px;flex-shrink:0;}.fi-nm{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.fi-dt{font-size:10px;color:var(--n400);font-weight:600;margin-top:2px;}
+
+/* ── KANBAN ── */
+.kan{display:flex;gap:12px;overflow-x:auto;padding-bottom:12px;}
+.kcol{min-width:175px;background:var(--n100);border-radius:var(--r-md);padding:12px;}
+.kcol-ttl{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--n600);margin-bottom:10px;}
+.kcard{background:var(--ios-card);border-radius:12px;padding:11px;margin-bottom:8px;font-size:11px;box-shadow:var(--sh-card);}
+.kcard-ttl{font-weight:800;margin-bottom:3px;font-size:12px;}
+.kcard-sub{color:var(--n400);font-size:10px;line-height:1.4;}
+
+/* ── MISC ── */
+.emp{text-align:center;padding:48px 20px;color:var(--n400);}
+.emp .eico{font-size:36px;margin-bottom:10px;}
+.emp p{font-size:13px;font-weight:600;}
+.geo-bar{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+.geo-lbl{font-size:12px;font-weight:700;min-width:140px;}
+.geo-fill{height:8px;border-radius:4px;background:var(--ind);}
+.geo-cnt{font-size:11px;color:var(--n400);font-weight:700;}
+.sr{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+.sp{background:var(--ios-card);border-radius:50px;padding:6px 14px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;box-shadow:var(--sh-card);}
+.sn{font-size:18px;font-weight:900;letter-spacing:-.02em;}
+.flx{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.sep{height:1px;background:var(--ios-sep);margin:16px 0;}
+</style>
+</head>
+<body>
+
+<!-- ── PIN GATE ─────────────────────────────────────────── -->
+<div id="pin-gate" style="
+  position:fixed;inset:0;z-index:9999;
+  background:linear-gradient(145deg,#0a0a0b 0%,#161618 60%,#1a0a0b 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',sans-serif;
+">
+  <div style="text-align:center;margin-bottom:32px">
+    <div style="font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.25);margin-bottom:10px">Acceso Privado</div>
+    <div style="font-size:34px;font-weight:900;color:#E31E24;letter-spacing:-.03em;text-transform:uppercase;line-height:1">Centro de Mando</div>
+    <div style="font-size:13px;font-weight:600;color:rgba(255,255,255,.35);margin-top:6px;letter-spacing:.04em">Juan Duque · 2.0</div>
+  </div>
+
+  <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:28px 32px;width:320px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.4)">
+    <label style="font-size:11px;font-weight:700;color:rgba(255,255,255,.4);letter-spacing:.08em;text-transform:uppercase">Ingresa el código de acceso</label>
+    <input id="pin-input" type="password" placeholder="••••••••••"
+      style="
+        background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);
+        border-radius:12px;padding:14px 16px;font-size:16px;color:#fff;
+        outline:none;letter-spacing:.12em;width:100%;
+        font-family:inherit;transition:border-color .2s;
+      "
+      onkeydown="if(event.key==='Enter')checkPin()"
+      oninput="document.getElementById('pin-err').style.opacity='0'"
+      onfocus="this.style.borderColor='rgba(227,30,36,.6)'"
+      onblur="this.style.borderColor='rgba(255,255,255,.12)'"
+    />
+    <div id="pin-err" style="font-size:11px;color:#E31E24;text-align:center;opacity:0;transition:opacity .2s;height:14px">Código incorrecto. Intenta de nuevo.</div>
+    <button onclick="checkPin()" style="
+      background:#E31E24;color:#fff;border:none;border-radius:12px;
+      padding:14px;font-size:13px;font-weight:800;letter-spacing:.04em;
+      cursor:pointer;transition:all .18s;text-transform:uppercase;
+      box-shadow:0 6px 20px rgba(227,30,36,.4);
+    "
+    onmouseover="this.style.background='#c91920';this.style.transform='translateY(-1px)'"
+    onmouseout="this.style.background='#E31E24';this.style.transform='translateY(0)'">
+      Entrar →
+    </button>
+  </div>
+
+  <div style="margin-top:24px;font-size:10px;color:rgba(255,255,255,.15);letter-spacing:.04em">Uso interno · Equipo Juan Duque</div>
+</div>
+
+<script>
+(function(){
+  const CORRECT='Trululu123';
+  const SESSION_KEY='cdm2_pin_ok';
+  // Si ya autenticó en esta sesión, quitar gate inmediatamente
+  if(sessionStorage.getItem(SESSION_KEY)==='1'){
+    document.getElementById('pin-gate').style.display='none';
+  }
+})();
+function checkPin(){
+  const val=document.getElementById('pin-input').value;
+  if(val==='Trululu123'){
+    sessionStorage.setItem('cdm2_pin_ok','1');
+    const gate=document.getElementById('pin-gate');
+    gate.style.transition='opacity .4s ease';
+    gate.style.opacity='0';
+    setTimeout(()=>gate.style.display='none',400);
+  } else {
+    const err=document.getElementById('pin-err');
+    const inp=document.getElementById('pin-input');
+    err.style.opacity='1';
+    inp.style.borderColor='rgba(227,30,36,.8)';
+    inp.value='';
+    setTimeout(()=>inp.style.borderColor='rgba(255,255,255,.12)',1500);
+  }
+}
+</script>
+<!-- ── / PIN GATE ─────────────────────────────────────────── -->
+
+<!-- SIDEBAR -->
+<nav id="sb">
+  <div class="sb-head">
+    <div class="sb-brand">Centro de Mando 2.0</div>
+    <div class="sb-title">Juan Duque</div>
+    <div class="sb-sub">Audiovisual · 2026</div>
+  </div>
+  <div class="sb-nav">
+    <div class="ni active" onclick="switchTab('pendientes')"><span class="ni-icon">✅</span><span class="ni-lbl">Pendientes</span><span class="ni-badge" id="badge-pend">0</span></div>
+    <div class="ni" onclick="switchTab('hitos')"><span class="ni-icon">🗺️</span><span class="ni-lbl">Hitos · Plan 90d</span></div>
+    <div class="ni" onclick="switchTab('calendario')"><span class="ni-icon">📅</span><span class="ni-lbl">Calendario</span></div>
+    <div class="ni" onclick="switchTab('indicadores')"><span class="ni-icon">📊</span><span class="ni-lbl">Indicadores</span></div>
+    <div class="ni" onclick="switchTab('pipeline')"><span class="ni-icon">🎵</span><span class="ni-lbl">Pipeline A&R</span></div>
+    <div class="ni" onclick="switchTab('catalogo')"><span class="ni-icon">💿</span><span class="ni-lbl">Catálogo</span></div>
+    <div class="ni" onclick="switchTab('fans')"><span class="ni-icon">❤️</span><span class="ni-lbl">Comunidad</span></div>
+    <div class="ni" onclick="switchTab('pr')"><span class="ni-icon">📰</span><span class="ni-lbl">PR & Bio</span></div>
+    <div class="ni" onclick="switchTab('drive')"><span class="ni-icon">📁</span><span class="ni-lbl">Drive Explorer</span></div>
+    <div class="ni" onclick="switchTab('altpages')"><span class="ni-icon">📱</span><span class="ni-lbl">Páginas Alt.</span></div>
+    <div style="height:1px;background:rgba(255,255,255,.07);margin:6px 10px"></div>
+    <div class="ni" onclick="switchTab('verraco')" style="background:rgba(227,30,36,.12);border:1px solid rgba(227,30,36,.2)"><span class="ni-icon">🔥</span><span class="ni-lbl" style="color:rgba(255,255,255,.9);font-weight:800">VERRACO VIBES</span><span class="ni-badge" style="background:var(--br)">EP</span></div>
+  </div>
+  <div class="sb-foot">Última sync: <span id="last-sync">—</span></div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+
+<!-- ═══════════════ TAB 1: PENDIENTES ═══════════════ -->
+<div class="tp active" id="tp-pendientes">
+  <div class="ph"><h1>✅ Pendientes</h1><p>Tareas activas del equipo Juan Duque. Estado persistido localmente.</p></div>
+  <div class="sr" id="pend-stats"></div>
+  <!-- ADD FORM -->
+  <div class="card mb14">
+    <div class="ct">Agregar pendiente</div>
+    <div class="fr">
+      <div class="fg" style="flex:3;min-width:200px"><label>Tarea</label><input id="p-tarea" placeholder="Descripción de la tarea..."/></div>
+      <div class="fg"><label>Responsable</label>
+        <select id="p-resp">
+          <option>Juan Camilo (yo)</option><option>Federico Duque</option><option>Juan Camilo Rueda</option>
+          <option>Jhonatan Muñoz</option><option>María Fernanda Palacio</option><option>Federico López</option>
+          <option>UVPR</option><option>Downtown Group</option><option>Wawa Team</option>
+        </select>
+      </div>
+      <div class="fg"><label>Urgencia</label>
+        <select id="p-urg"><option value="alta">Alta</option><option value="media" selected>Media</option><option value="baja">Baja</option></select>
+      </div>
+      <div class="fg"><label>Fecha objetivo</label><input type="date" id="p-fecha"/></div>
+      <div class="fg"><label>Contexto</label><input id="p-ctx" placeholder="Opcional..."/></div>
+      <button class="btn btn-p" onclick="addPendiente()">+ Agregar</button>
+    </div>
+  </div>
+  <!-- FILTER ROW -->
+  <div class="flx mb14">
+    <select id="pf-estado" onchange="renderPendientes()" style="padding:5px 9px;border:1px solid var(--n200);border-radius:8px;font-size:11px;font-family:inherit;">
+      <option value="">Todos los estados</option><option value="pendiente">Pendiente</option>
+      <option value="en_progreso">En progreso</option><option value="bloqueado">Bloqueado</option><option value="hecho">Hecho</option>
+    </select>
+    <select id="pf-urg" onchange="renderPendientes()" style="padding:5px 9px;border:1px solid var(--n200);border-radius:8px;font-size:11px;font-family:inherit;">
+      <option value="">Toda urgencia</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option>
+    </select>
+    <button class="btn btn-g" onclick="document.getElementById('pf-estado').value='';document.getElementById('pf-urg').value='';renderPendientes()">Limpiar filtros</button>
+  </div>
+  <div class="card">
+    <div class="tw"><table id="pend-table">
+      <thead><tr><th>ID</th><th>Tarea</th><th>Responsable</th><th>Urgencia</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead>
+      <tbody id="pend-body"></tbody>
+    </table></div>
+    <div id="pend-empty" class="emp" style="display:none"><div class="eico">🎉</div><p>No hay pendientes con esos filtros.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB 2: HITOS ═══════════════ -->
+<div class="tp" id="tp-hitos">
+  <div class="ph"><h1>🗺️ Hitos & Plan 90 días</h1><p>Mayo → Julio 2026 · Bloques A, B, C + futuro.</p></div>
+  <div class="g2 mb14">
+    <div class="card">
+      <div class="ct">Agregar hito</div>
+      <div class="fr">
+        <div class="fg" style="flex:2"><label>Título</label><input id="h-ttl" placeholder="Nombre del hito..."/></div>
+        <div class="fg"><label>Fecha</label><input type="date" id="h-fecha"/></div>
+        <div class="fg"><label>Bloque</label><select id="h-blq"><option value="A">A (Mayo)</option><option value="B">B (Junio)</option><option value="C">C (Julio)</option><option value="futuro">Futuro</option></select></div>
+        <div class="fg"><label>Categoría</label><select id="h-cat"><option value="show">Show</option><option value="release">Release</option><option value="premios">Premios</option><option value="estrategia">Estrategia</option></select></div>
+        <div class="fg"><label>Criticidad</label><select id="h-crit"><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></div>
+        <button class="btn btn-p" onclick="addHito()">+ Agregar</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">Resumen</div>
+      <div id="hitos-resumen"></div>
+    </div>
+  </div>
+  <div id="hitos-timeline"></div>
+</div>
+
+<!-- ═══════════════ TAB 3: CALENDARIO ═══════════════ -->
+<div class="tp" id="tp-calendario">
+  <div class="ph" style="display:flex;justify-content:space-between;align-items:flex-start">
+    <div><h1>📅 Calendario</h1><p>Juan Duque MGMT · Próximos 6 meses · Downtown Group</p></div>
+    <button class="btn btn-g" onclick="loadCalendario()">↻ Actualizar</button>
+  </div>
+  <div id="cal-content"><div class="load"><div class="spin"></div> Cargando calendario...</div></div>
+</div>
+
+<!-- ═══════════════ TAB 4: INDICADORES ═══════════════ -->
+<div class="tp" id="tp-indicadores">
+  <div class="ph"><h1>📊 Indicadores</h1><p>Snapshot 2026-04-27 · Actualizar cada lunes con export Chartmetric + fuelyourbrands.</p></div>
+  <div id="ind-content"></div>
+</div>
+
+<!-- ═══════════════ TAB 5: PIPELINE A&R ═══════════════ -->
+<div class="tp" id="tp-pipeline">
+  <div class="ph"><h1>🎵 Pipeline A&R · EP VERRACO VIBES</h1><p>Concepto: VERRACO VIBES · Tracks terminados: Songo Sorongo, Casi, Inconclusa · Reunión concepto 14 mayo · Editor: Federico Duque</p></div>
+  <!-- Add track -->
+  <div class="card mb14">
+    <div class="ct">Agregar track al pipeline</div>
+    <div class="fr">
+      <div class="fg" style="flex:2"><label>Título</label><input id="ar-ttl" placeholder="Título del track..."/></div>
+      <div class="fg"><label>Productor</label><input id="ar-prod" placeholder="Productor..."/></div>
+      <div class="fg"><label>Feat</label><input id="ar-feat" placeholder="Artista invitado..."/></div>
+      <div class="fg"><label>Estado</label>
+        <select id="ar-est">
+          <option value="Idea">Idea</option><option value="En producción">En producción</option>
+          <option value="Demo listo">Demo listo</option><option value="Mezcla">Mezcla</option>
+          <option value="Master">Master</option><option value="Entregado">Entregado</option>
+        </select>
+      </div>
+      <div class="fg"><label>BPM</label><input id="ar-bpm" type="number" placeholder="BPM" style="width:70px"/></div>
+      <div class="fg"><label>Confianza</label>
+        <select id="ar-conf"><option>Alta</option><option>Media</option><option>Baja</option></select>
+      </div>
+      <button class="btn btn-p" onclick="addTrackPipeline()">+ Agregar</button>
+    </div>
+  </div>
+  <div id="pipeline-kanban"></div>
+</div>
+
+<!-- ═══════════════ TAB 6: CATÁLOGO ═══════════════ -->
+<div class="tp" id="tp-catalogo">
+  <div class="ph"><h1>💿 Catálogo Musical</h1><p>19 tracks · Última actualización: 2026-05-09 · Datos YouTube confirmados.</p></div>
+  <div class="g2 mb14">
+    <div class="card">
+      <div class="ct">YouTube Views — Top tracks</div>
+      <div class="cw t"><canvas id="chart-yt"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">Distribución por formato</div>
+      <div class="cw"><canvas id="chart-formato"></canvas></div>
+    </div>
+  </div>
+  <div class="card mb14">
+    <div class="ct">Track ancla vs. catálogo</div>
+    <div class="ic pos"><span class="ic-ico">⭐</span><div><div class="ic-ttl">Solcito domina con 34.4M views en YouTube</div><div class="ic-body">El gap entre Solcito y el #2 (María, 13.9M) es 2.5x. El track ancla concentra el ~40% del total de views del catálogo. Palanca clave para playlist pitch y A&R.</div></div></div>
+    <div class="ic warn"><span class="ic-ico">⚠️</span><div><div class="ic-ttl">12 tracks sin datos de views</div><div class="ic-body">Plancito, Rayitos, Regalito, Botecito, Flow Diferente, Voldemor y otros necesitan export mensual de Spotify for Artists + YouTube Studio para completar el catálogo.</div></div></div>
+  </div>
+  <div class="card">
+    <div class="ct">Grilla completa de tracks</div>
+    <div class="tkg" id="track-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB 7: FANS ═══════════════ -->
+<div class="tp" id="tp-fans">
+  <div class="ph" style="display:flex;justify-content:space-between;align-items:flex-start">
+    <div><h1>❤️ Comunidad de Fans</h1><p>BASE DE DATOS FANS · Google Sheet · Datos sensibles — no exportar.</p></div>
+    <button class="btn btn-g" onclick="loadFans()">↻ Actualizar</button>
+  </div>
+  <div id="fans-content"><div class="load"><div class="spin"></div> Cargando base de fans...</div></div>
+</div>
+
+<!-- ═══════════════ TAB 8: PR & BIO ═══════════════ -->
+<div class="tp" id="tp-pr">
+  <div class="ph"><h1>📰 PR & Bio</h1><p>Bio Master · Descripciones por plataforma · Biblioteca de comunicados.</p></div>
+  <!-- Bio links -->
+  <div class="g2 mb14">
+    <div class="card">
+      <div class="ct">Documentos maestros</div>
+      <div class="fi" onclick="window.open('https://docs.google.com/document/d/19lbTttxRfuPhV2tH_-ueI3Zz9kREfukw1sNERN0pfhw/edit','_blank')">
+        <span class="fi-ico">📄</span><div class="fi-nm">Bio Master — Juan Duque (ES + EN)</div><span class="fi-dt">→ Google Doc</span>
+      </div>
+      <div class="fi" onclick="window.open('https://docs.google.com/document/d/194DFIB-RjzoQYDVDEGrepiTszYaJCcXdx3102u_OuHE/edit','_blank')">
+        <span class="fi-ico">📄</span><div class="fi-nm">Descripciones por plataforma (ES + EN)</div><span class="fi-dt">→ Google Doc</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">Estadísticas PR</div>
+      <div class="sr">
+        <div class="sp"><span class="sn" style="color:var(--ind)">39</span> archivos</div>
+        <div class="sp"><span class="sn" style="color:var(--eme)">3</span> años</div>
+        <div class="sp"><span class="sn" style="color:var(--amb)">2026</span> más reciente</div>
+      </div>
+      <div class="ic pos"><span class="ic-ico">📣</span><div><div class="ic-ttl">Comunicado Tour 2026 activo</div><div class="ic-body">AF_COMUNICADO_TOUR_2026.pdf disponible en carpeta PR/Comunicados.</div></div></div>
+    </div>
+  </div>
+  <!-- Biografía actualizada -->
+  <div class="mnd">📖 Biografía Master · Actualizada con comunicados 2024–2026</div>
+  <div class="card mb14" style="padding:22px 24px">
+    <div style="font-size:12px;color:var(--n600);line-height:1.75">
+      <p style="margin-bottom:12px">Juan Duque, conocido artísticamente como <strong style="color:var(--n900)">"Wawa"</strong>, es un cantautor colombiano nacido en <strong>Marinilla, Antioquia</strong>, que desde 2018 construye una de las carreras más sólidas de la nueva generación del género urbano romántico en Colombia. Firmado con <strong>Warner Music Latina</strong> y bajo la gestión de <strong>Downtown Group / Wawa Team</strong>, su propuesta combina flow urbano, romanticismo y un humor auténtico que conecta de forma directa con su audiencia.</p>
+      <p style="margin-bottom:12px">Su catálogo supera los <strong style="color:var(--br)">130 millones de reproducciones en Spotify</strong> con más de 4.6 millones de oyentes mensuales. Entre sus grandes éxitos se encuentran <em>Solcito</em> ft. Miguel Bueno, <em>María</em> (Disco de Oro, +20M streams), <em>María Remix</em> ft. Ryan Castro, <em>Lejos de Mis Ojos</em>, <em>Ni Con Él Ni Conmigo</em> ft. Andy Rivera, <em>No Se Azaren</em> y <em>Un Afrito</em>. En noviembre de 2024 lanzó su primer álbum de estudio <em>Mis Traumas, Mis Chistes</em>, con 13 canciones que consolidan su voz artística propia.</p>
+      <p>En 2026 protagoniza su primera gira mundial <strong>"Un Desorden Con Los Primos World Tour"</strong>, con paradas en México, España y el debut histórico en Estados Unidos. Con nominaciones en los Premios Tu Música Urbano Mix y cinco en los Premios Nuestra Tierra, Juan Duque ha dejado de ser una promesa para reclamar su lugar como una de las grandes estrellas emergentes del urbano colombiano para el mundo.</p>
+    </div>
+  </div>
+
+  <!-- Línea de tiempo biográfica -->
+  <div class="mnd">🗓️ Línea de Tiempo · Hitos desde los comunicados de prensa</div>
+  <div class="card mb14" style="padding:20px 24px">
+    <div style="position:relative;padding-left:20px;border-left:2px solid var(--ios-sep)">
+
+      <div style="margin-bottom:20px;position:relative">
+        <div style="position:absolute;left:-26px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--br);border:2px solid white;box-shadow:0 0 0 2px var(--br)"></div>
+        <div style="font-size:10px;font-weight:800;color:var(--br);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px">Mayo 2026</div>
+        <div style="font-size:12px;font-weight:700;color:var(--n900);margin-bottom:3px">"Un Desorden Con Los Primos World Tour 2026" — Gira Mundial</div>
+        <div style="font-size:11px;color:var(--n600);line-height:1.5">Debut en USA (Atlanta, West Palm Beach, Orlando, Miami, Chicago, New Jersey). Segunda vez en España (Cádiz, Gran Canaria, Mallorca, Madrid, Tenerife, Marbella, La Palma). Apertura en Festival Tecate Emblema CDMX (16 may). Nominado Artista Nuevo Masculino 2026 en Premios Tu Música Urbano Mix. 5 nominaciones en Premios Nuestra Tierra.</div>
+      </div>
+
+      <div style="margin-bottom:20px;position:relative">
+        <div style="position:absolute;left:-26px;top:2px;width:10px;height:10px;border-radius:50%;background:#1DB954;border:2px solid white;box-shadow:0 0 0 2px #1DB954"></div>
+        <div style="font-size:10px;font-weight:800;color:#1DB954;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px">Junio 2025</div>
+        <div style="font-size:12px;font-weight:700;color:var(--n900);margin-bottom:3px">"Un Afrito" — Nuevo sencillo</div>
+        <div style="font-size:11px;color:var(--n600);line-height:1.5">Lanzamiento con sonidos playeros y de verano. 130M+ reproducciones acumuladas en Spotify. 6M+ oyentes mensuales. Video dirigido por FALCO / Casa Macho. Producción de Nyal / Warner Music Group.</div>
+      </div>
+
+      <div style="margin-bottom:20px;position:relative">
+        <div style="position:absolute;left:-26px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--ind);border:2px solid white;box-shadow:0 0 0 2px var(--ind)"></div>
+        <div style="font-size:10px;font-weight:800;color:var(--ind);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px">Mayo 2025</div>
+        <div style="font-size:12px;font-weight:700;color:var(--n900);margin-bottom:3px">"Tremendo Tourcito 2025" — Tour nacional e internacional</div>
+        <div style="font-size:11px;color:var(--n600);line-height:1.5">Colombia (Villavicencio, Manizales, Duitama, Girardot, Ibagué, Tunja, Yopal, Popayán, Medellín, Bogotá) + Ecuador, Guatemala, Rep. Dominicana, Costa Rica, Perú y España. 120M+ reproducciones en Spotify.</div>
+      </div>
+
+      <div style="margin-bottom:20px;position:relative">
+        <div style="position:absolute;left:-26px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--eme);border:2px solid white;box-shadow:0 0 0 2px var(--eme)"></div>
+        <div style="font-size:10px;font-weight:800;color:var(--eme);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px">Febrero 2025</div>
+        <div style="font-size:12px;font-weight:700;color:var(--n900);margin-bottom:3px">Programa "Becas Tokando" — Responsabilidad social</div>
+        <div style="font-size:11px;color:var(--n600);line-height:1.5">90 becas musicales para niños de 7 a 14 años en Marinilla, Antioquia (su municipio natal). Alianza con Downtown CORPS y Fundación Incolmotos Yamaha. Instituciones beneficiadas: IE Román Gómez e IE Técnico Industrial Simona Duque.</div>
+      </div>
+
+      <div style="margin-bottom:20px;position:relative">
+        <div style="position:absolute;left:-26px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--amb);border:2px solid white;box-shadow:0 0 0 2px var(--amb)"></div>
+        <div style="font-size:10px;font-weight:800;color:var(--amb);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px">Noviembre 2024</div>
+        <div style="font-size:12px;font-weight:700;color:var(--n900);margin-bottom:3px">"Mis Traumas, Mis Chistes" — Primer álbum de estudio</div>
+        <div style="font-size:11px;color:var(--n600);line-height:1.5">13 canciones (9 inéditas). 70M+ streams en Spotify. 1M+ oyentes mensuales. Cierre de año con: Disco de Oro por María, invitado a los Latin Grammy en Miami, presentación en Coca Cola Flow Fest, nominaciones en Premios Nuestra Tierra (Mejor Artista Urbano + Artista Revelación).</div>
+      </div>
+
+      <div style="margin-bottom:20px;position:relative">
+        <div style="position:absolute;left:-26px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--ros);border:2px solid white;box-shadow:0 0 0 2px var(--ros)"></div>
+        <div style="font-size:10px;font-weight:800;color:var(--ros);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px">Octubre 2024</div>
+        <div style="font-size:12px;font-weight:700;color:var(--n900);margin-bottom:3px">"No Se Azaren" — Nuevo sencillo</div>
+        <div style="font-size:11px;color:var(--n600);line-height:1.5">65M+ streams en Spotify. 950k+ oyentes mensuales. Producción Cobuz & Bustta + Los Money Makers / Warner Music Group. Antesala a la nueva etapa artística del cantautor.</div>
+      </div>
+
+      <div style="margin-bottom:20px;position:relative">
+        <div style="position:absolute;left:-26px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--ind);border:2px solid white;box-shadow:0 0 0 2px var(--ind)"></div>
+        <div style="font-size:10px;font-weight:800;color:var(--ind);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px">Septiembre 2024</div>
+        <div style="font-size:12px;font-weight:700;color:var(--n900);margin-bottom:3px">Guatemala + Premio Artista Revelación + Alianzas de marca</div>
+        <div style="font-size:11px;color:var(--n600);line-height:1.5">Primera presentación en Guatemala (6-7 sep, Discoteca Plus, Cayalá, CDMX). Galardonado como <strong>Artista Revelación del Año en los Latino Music Awards 2024</strong>. Alianzas con Adidas (Eliminatorias Sudamericanas), American Eagle (imagen campaña 10mo aniversario), New Era y Like hardselzer.</div>
+      </div>
+
+      <div style="margin-bottom:20px;position:relative">
+        <div style="position:absolute;left:-26px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--pink);border:2px solid white;box-shadow:0 0 0 2px var(--pink)"></div>
+        <div style="font-size:10px;font-weight:800;color:var(--pink);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px">Agosto 2024</div>
+        <div style="font-size:12px;font-weight:700;color:var(--n900);margin-bottom:3px">"Ni Con Él, Ni Conmigo" ft. Andy Rivera + Show Piso 21 CDMX</div>
+        <div style="font-size:11px;color:var(--n600);line-height:1.5">Colaboración con Andy Rivera — Top 3 tendencias música en Colombia en YouTube, 1M+ vistas en 15 días. Invitado especial de Piso 21 en el Pepsi Center WTC, CDMX (15 ago), "Los Muchachos Tour". 51M+ streams acumulados. 900k+ oyentes mensuales.</div>
+      </div>
+
+      <div style="margin-bottom:20px;position:relative">
+        <div style="position:absolute;left:-26px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--br);border:2px solid white;box-shadow:0 0 0 2px var(--br)"></div>
+        <div style="font-size:10px;font-weight:800;color:var(--br);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px">Julio 2024</div>
+        <div style="font-size:12px;font-weight:700;color:var(--n900);margin-bottom:3px">Heat Latin Music Awards + Cierre "Qué Momento Pa' Estar Vivo Tour"</div>
+        <div style="font-size:11px;color:var(--n600);line-height:1.5">Presentación en Heat Latin Music Awards (Hard Rock Punta Cana, Rep. Dominicana) — nominado Promesa Musical 2024. Cierre del "Qué Momento Pa' Estar Vivo Tour 2024": 10 ciudades en Colombia, más de 10,000 asistentes, sold out en Duitama, Tunja, Cajicá y Bogotá (1,200 en Royal House). Cierre en Medellín, The Church (27 jul).</div>
+      </div>
+
+      <div style="margin-bottom:4px;position:relative">
+        <div style="position:absolute;left:-26px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--n400);border:2px solid white;box-shadow:0 0 0 2px var(--n400)"></div>
+        <div style="font-size:10px;font-weight:800;color:var(--n400);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px">Mayo 2024</div>
+        <div style="font-size:12px;font-weight:700;color:var(--n900);margin-bottom:3px">Future of Music — Rolling Stone México</div>
+        <div style="font-size:11px;color:var(--n600);line-height:1.5">Presentación en el evento "Future of Music" de la legendaria revista Rolling Stone en español en el Foro Indie Rocks, Ciudad de México.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Comunicados library -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div class="ct" style="margin:0">Biblioteca de comunicados</div>
+      <button class="btn btn-g" onclick="loadPRFiles()">↻ Refrescar</button>
+    </div>
+    <div id="pr-files"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB 9: DRIVE EXPLORER ═══════════════ -->
+<div class="tp" id="tp-drive">
+  <div class="ph-row mb20" style="display:flex;justify-content:space-between;align-items:flex-start">
+    <div class="ph" style="margin-bottom:0">
+      <h1>📁 Carpetas Recientes</h1>
+      <p>Nuevas piezas y recursos · audiovisual@wawajuanduque.com</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <select id="drive-qty" class="sel" onchange="loadDrive()">
+        <option value="15">Últimas 15</option>
+        <option value="25" selected>Últimas 25</option>
+        <option value="50">Últimas 50</option>
+      </select>
+      <button class="btn btn-g" onclick="loadDrive()">↻ Actualizar</button>
+    </div>
+  </div>
+  <div id="drive-content"><div class="load"><div class="spin"></div> Cargando carpetas...</div></div>
+</div>
+
+<!-- ═══════════════ TAB: PÁGINAS ALTERNATIVAS ═══════════════ -->
+<div class="tp" id="tp-altpages">
+  <div class="ph"><h1>📱 Páginas Alternativas</h1><p>Cuentas del ecosistema Wawa · Seguimiento de crecimiento · Actualización manual mensual</p></div>
+
+  <div class="ic pos mb14"><span class="ic-ico">📊</span><div><div class="ic-ttl">Ecosistema activo · Mayo 2026</div><div class="ic-body">Seguimiento de las cuentas con acceso directo. @juancamiloecheverri = Director Audiovisual · @wawaateam = equipo oficial · @wawaclips_ / @wawaclips__ / @elwawateam / @the.zodiaclips = canales de contenido.</div></div></div>
+
+  <!-- INSTAGRAM -->
+  <div class="mnd">📸 Instagram · Cuentas del ecosistema</div>
+  <div class="card mb14">
+    <div id="ig-accounts">
+      <!-- Juan Duque ARTISTA -->
+      <div class="alt-row" style="background:rgba(227,30,36,.04);border-radius:12px;padding:12px;margin-bottom:4px">
+        <div class="alt-icon" style="background:var(--br)">⭐</div>
+        <div class="alt-info">
+          <div class="alt-handle">@juanduque <span style="font-size:9px;background:var(--br);color:#fff;border-radius:6px;padding:2px 6px;margin-left:4px;font-weight:700">ARTISTA</span></div>
+          <div class="alt-type">Juan Duque · Cuenta oficial del artista · 1.03M seguidores</div>
+        </div>
+        <div class="alt-stats">
+          <div class="alt-stat"><span class="alt-n" id="ig-jd-seg">1.03M</span><span class="alt-l">seguidores</span></div>
+          <div class="alt-stat"><span class="alt-n alt-delta" id="ig-jd-delta">—</span><span class="alt-l">variación</span></div>
+        </div>
+        <a class="fc-open" href="https://www.instagram.com/juanduque/" target="_blank">Abrir ↗</a>
+      </div>
+      <!-- Juan Camilo (manager) -->
+      <div class="alt-row">
+        <div class="alt-icon" style="background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)">IG</div>
+        <div class="alt-info">
+          <div class="alt-handle">@juancamiloecheverri</div>
+          <div class="alt-type">Juan Camilo Echeverri · Director Audiovisual · Centro de Mando</div>
+        </div>
+        <div class="alt-stats">
+          <div class="alt-stat"><span class="alt-n" id="ig-jc-seg">4,346</span><span class="alt-l">seguidores</span></div>
+          <div class="alt-stat"><span class="alt-n" style="color:var(--ind)">390.7k</span><span class="alt-l">views/30d</span></div>
+          <div class="alt-stat"><span class="alt-n alt-delta" id="ig-jc-delta">—</span><span class="alt-l">variación</span></div>
+        </div>
+        <a class="fc-open" href="https://www.instagram.com/juancamiloecheverri/" target="_blank">Abrir ↗</a>
+      </div>
+      <div class="alt-row">
+        <div class="alt-icon" style="background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)">IG</div>
+        <div class="alt-info">
+          <div class="alt-handle">@wawaateam</div>
+          <div class="alt-type">Wawa Team · Cuenta oficial del equipo · 25 publicaciones</div>
+        </div>
+        <div class="alt-stats">
+          <div class="alt-stat"><span class="alt-n" id="ig-wt-seg">3,116</span><span class="alt-l">seguidores</span></div>
+          <div class="alt-stat"><span class="alt-n" style="color:var(--ind)">186.5k</span><span class="alt-l">views/30d</span></div>
+          <div class="alt-stat"><span class="alt-n alt-delta" id="ig-wt-delta">—</span><span class="alt-l">variación</span></div>
+        </div>
+        <a class="fc-open" href="https://www.instagram.com/wawaateam/" target="_blank">Abrir ↗</a>
+      </div>
+      <div class="alt-row">
+        <div class="alt-icon" style="background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)">IG</div>
+        <div class="alt-info">
+          <div class="alt-handle">@wawaclips_</div>
+          <div class="alt-type">Wawa Clips · Contenido audiovisual · 6 publicaciones · "THIS IS JUAN DUQUE ✨"</div>
+        </div>
+        <div class="alt-stats">
+          <div class="alt-stat"><span class="alt-n" id="ig-wc-seg">82</span><span class="alt-l">seguidores</span></div>
+          <div class="alt-stat"><span class="alt-n alt-delta" id="ig-wc-delta">—</span><span class="alt-l">variación</span></div>
+        </div>
+        <a class="fc-open" href="https://www.instagram.com/wawaclips_/" target="_blank">Abrir ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIKTOK -->
+  <div class="mnd">🎵 TikTok · Cuentas del ecosistema</div>
+  <div class="card mb14">
+    <div id="tt-accounts">
+      <!-- Juan Duque ARTISTA -->
+      <div class="alt-row" style="background:rgba(227,30,36,.04);border-radius:12px;padding:12px;margin-bottom:4px">
+        <div class="alt-icon" style="background:var(--br)">⭐</div>
+        <div class="alt-info">
+          <div class="alt-handle">@juanduque <span style="font-size:9px;background:var(--br);color:#fff;border-radius:6px;padding:2px 6px;margin-left:4px;font-weight:700">ARTISTA</span></div>
+          <div class="alt-type">Juan Duque · Cuenta oficial del artista TikTok</div>
+        </div>
+        <div class="alt-stats">
+          <div class="alt-stat"><span class="alt-n" id="tt-jd-seg">780.5k</span><span class="alt-l">seguidores</span></div>
+          <div class="alt-stat"><span class="alt-n alt-delta" id="tt-jd-delta">—</span><span class="alt-l">variación</span></div>
+        </div>
+        <a class="fc-open" href="https://www.tiktok.com/@juanduque" target="_blank">Abrir ↗</a>
+      </div>
+      <!-- Juan Camilo (manager) -->
+      <div class="alt-row">
+        <div class="alt-icon" style="background:#010101;color:#fff">TT</div>
+        <div class="alt-info">
+          <div class="alt-handle">@juancamiloecheverri</div>
+          <div class="alt-type">Juan Camilo Echeverri · Director Audiovisual · Centro de Mando · "Videos Oficiales de @Juan Duque"</div>
+        </div>
+        <div class="alt-stats">
+          <div class="alt-stat"><span class="alt-n" id="tt-jc-seg">43.4k</span><span class="alt-l">seguidores</span></div>
+          <div class="alt-stat"><span class="alt-n" style="color:#E91E8C">1.4M</span><span class="alt-l">me gusta</span></div>
+          <div class="alt-stat"><span class="alt-n alt-delta" id="tt-jc-delta">—</span><span class="alt-l">variación</span></div>
+        </div>
+        <a class="fc-open" href="https://www.tiktok.com/@juancamiloecheverri" target="_blank">Abrir ↗</a>
+      </div>
+      <div class="alt-row">
+        <div class="alt-icon" style="background:#010101;color:#fff">TT</div>
+        <div class="alt-info">
+          <div class="alt-handle">@elwawateam</div>
+          <div class="alt-type">El Wawa Team · Cuenta oficial del equipo · "Crew @Juan Duque"</div>
+        </div>
+        <div class="alt-stats">
+          <div class="alt-stat"><span class="alt-n" id="tt-wt-seg">293</span><span class="alt-l">seguidores</span></div>
+          <div class="alt-stat"><span class="alt-n" style="color:#E91E8C">7,173</span><span class="alt-l">me gusta</span></div>
+          <div class="alt-stat"><span class="alt-n alt-delta" id="tt-wt-delta">—</span><span class="alt-l">variación</span></div>
+        </div>
+        <a class="fc-open" href="https://www.tiktok.com/@elwawateam" target="_blank">Abrir ↗</a>
+      </div>
+      <div class="alt-row">
+        <div class="alt-icon" style="background:#010101;color:#fff">TT</div>
+        <div class="alt-info">
+          <div class="alt-handle">@wawaclips__</div>
+          <div class="alt-type">Wawa Clips · Contenido audiovisual</div>
+        </div>
+        <div class="alt-stats">
+          <div class="alt-stat"><span class="alt-n" id="tt-wc-seg">158</span><span class="alt-l">seguidores</span></div>
+          <div class="alt-stat"><span class="alt-n" style="color:#E91E8C">4,326</span><span class="alt-l">me gusta</span></div>
+          <div class="alt-stat"><span class="alt-n alt-delta" id="tt-wc-delta">—</span><span class="alt-l">variación</span></div>
+        </div>
+        <a class="fc-open" href="https://www.tiktok.com/@wawaclips__" target="_blank">Abrir ↗</a>
+      </div>
+      <div class="alt-row">
+        <div class="alt-icon" style="background:#010101;color:#fff">TT</div>
+        <div class="alt-info">
+          <div class="alt-handle">@the.zodiaclips</div>
+          <div class="alt-type">The Zodia Clips · Contenido del universo</div>
+        </div>
+        <div class="alt-stats">
+          <div class="alt-stat"><span class="alt-n" id="tt-zc-seg">817</span><span class="alt-l">seguidores</span></div>
+          <div class="alt-stat"><span class="alt-n" style="color:#E91E8C">41.3k</span><span class="alt-l">me gusta</span></div>
+          <div class="alt-stat"><span class="alt-n alt-delta" id="tt-zc-delta">—</span><span class="alt-l">variación</span></div>
+        </div>
+        <a class="fc-open" href="https://www.tiktok.com/@the.zodiaclips" target="_blank">Abrir ↗</a>
+      </div>
+      <!-- @fededuque_ y cuentas pendientes omitidos temporalmente -->
+    </div>
+  </div>
+
+  <!-- Actualización manual -->
+  <div class="mnd">📊 Registro de crecimiento · Actualización manual</div>
+  <div class="card mb14">
+    <div class="ct">Ingresar métricas del mes</div>
+    <div class="fr" style="flex-wrap:wrap;gap:10px;margin-bottom:12px">
+      <div class="fg"><label>Mes</label><input type="month" id="alt-fecha" value="2026-05"/></div>
+      <div class="fg"><label>IG @juancamiloecheverri</label><input type="number" id="alt-ig-jc" placeholder="4346" value="4346"/></div>
+      <div class="fg"><label>IG @wawaateam</label><input type="number" id="alt-ig-wt" placeholder="3116" value="3116"/></div>
+      <div class="fg"><label>IG @wawaclips_</label><input type="number" id="alt-ig-wc" placeholder="82" value="82"/></div>
+      <div class="fg"><label>TT @juancamiloecheverri</label><input type="number" id="alt-tt-jc" placeholder="43400" value="43400"/></div>
+      <div class="fg"><label>TT @elwawateam</label><input type="number" id="alt-tt-wt" placeholder="293" value="293"/></div>
+      <div class="fg"><label>TT @wawaclips__</label><input type="number" id="alt-tt-wc" placeholder="158" value="158"/></div>
+      <div class="fg"><label>TT @the.zodiaclips</label><input type="number" id="alt-tt-zc" placeholder="817" value="817"/></div>
+      <!-- @fededuque_ omitido temporalmente -->
+      <button class="btn btn-p" onclick="saveAltSnapshot()">+ Guardar snapshot</button>
+    </div>
+    <div id="alt-snap-list"></div>
+  </div>
+</div>
+
+<style>
+.alt-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--ios-sep);}
+.alt-row:last-child{border-bottom:none;}
+.alt-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;flex-shrink:0;}
+.alt-info{flex:1;min-width:0;}
+.alt-handle{font-size:13px;font-weight:700;color:var(--n900);}
+.alt-type{font-size:10px;color:var(--n400);margin-top:2px;}
+.alt-stats{display:flex;gap:16px;flex-shrink:0;}
+.alt-stat{display:flex;flex-direction:column;align-items:center;}
+.alt-n{font-size:14px;font-weight:800;color:var(--n900);}
+.alt-n.alt-delta{color:var(--eme);}
+.alt-l{font-size:9px;color:var(--n400);font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+</style>
+
+<script>
+function saveAltSnapshot(){
+  const snap={
+    fecha:document.getElementById('alt-fecha').value,
+    ig_jc:+document.getElementById('alt-ig-jc').value||0,
+    ig_wt:+document.getElementById('alt-ig-wt').value||0,
+    ig_wc:+document.getElementById('alt-ig-wc').value||0,
+    tt_jc:+document.getElementById('alt-tt-jc').value||0,
+    tt_wt:+document.getElementById('alt-tt-wt').value||0,
+    tt_wc:+document.getElementById('alt-tt-wc').value||0,
+    tt_zc:+document.getElementById('alt-tt-zc').value||0,
+    tt_fd:+document.getElementById('alt-tt-fd').value||0,
+  };
+  let snaps=JSON.parse(localStorage.getItem('cdm2_alt_snaps')||'[]');
+  snaps=snaps.filter(s=>s.fecha!==snap.fecha);
+  snaps.push(snap);
+  localStorage.setItem('cdm2_alt_snaps',JSON.stringify(snaps));
+  renderAltSnapshots();
+  alert('Snapshot guardado ✓');
+}
+function fmtK(n){if(!n)return'—';if(n>=1000000)return(n/1000000).toFixed(2)+'M';if(n>=1000)return(n/1000).toFixed(1)+'k';return n;}
+function renderAltSnapshots(){
+  const el=document.getElementById('alt-snap-list');if(!el)return;
+  const snaps=JSON.parse(localStorage.getItem('cdm2_alt_snaps')||'[]');
+  if(!snaps.length){el.innerHTML='<div style="font-size:11px;color:var(--n400);padding:10px 0">Agrega el primer snapshot arriba.</div>';return;}
+  const sorted=[...snaps].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const headers=['Mes','IG @jc','IG @wt','IG @wc','TT @jc','TT @wt','TT @wc','TT @zc','TT @fd'];
+  let rows=sorted.map(s=>`<tr>
+    <td><strong>${s.fecha}</strong></td>
+    <td>${fmtK(s.ig_jc)}</td><td>${fmtK(s.ig_wt)}</td><td>${fmtK(s.ig_wc)}</td>
+    <td>${fmtK(s.tt_jc)}</td><td>${fmtK(s.tt_wt)}</td><td>${fmtK(s.tt_wc)}</td>
+    <td>${fmtK(s.tt_zc)}</td><td>${fmtK(s.tt_fd)}</td>
+  </tr>`).join('');
+  el.innerHTML=`<div class="tw" style="margin-top:12px"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+// Auto-seed baseline snapshot May 2026 if none exists
+(function(){
+  let snaps=JSON.parse(localStorage.getItem('cdm2_alt_snaps')||'[]');
+  if(!snaps.find(s=>s.fecha==='2026-05')){
+    snaps.push({fecha:'2026-05',ig_jc:4346,ig_wt:3116,ig_wc:82,tt_jc:43400,tt_wt:293,tt_wc:158,tt_zc:817,tt_fd:0});
+    localStorage.setItem('cdm2_alt_snaps',JSON.stringify(snaps));
+  }
+})();
+// Init on tab load
+document.addEventListener('DOMContentLoaded',()=>{if(document.getElementById('alt-snap-list'))renderAltSnapshots();});
+</script>
+
+<!-- ═══════════════ TAB: VERRACO VIBES EP ═══════════════ -->
+<div class="tp" id="tp-verraco">
+  <div class="ph">
+    <div class="ph-row">
+      <div>
+        <h1>🔥 VERRACO VIBES <span style="font-size:13px;background:var(--br);color:#fff;border-radius:8px;padding:3px 11px;margin-left:8px;font-weight:800;vertical-align:middle;letter-spacing:.04em">EP 2026</span></h1>
+        <p>Proyecto más importante Q2–Q3 2026 · Ruta audiovisual + lanzamiento · Reunión de concepto: <strong>14 mayo 2026</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERTA REUNIÓN -->
+  <div class="ic pos mb14" style="border-left:3px solid var(--br);background:rgba(227,30,36,.05)">
+    <span class="ic-ico">📅</span>
+    <div>
+      <div class="ic-ttl" style="color:var(--br)">Reunión de concepto — mañana 14 mayo</div>
+      <div class="ic-body">Profundizar el concepto VERRACO VIBES para alinear la ruta audiovisual completa, la narrativa del EP y el pitch a la disquera. Todo debe estar alineado antes de arrancar la producción.</div>
+    </div>
+  </div>
+
+  <!-- CONCEPTO -->
+  <div class="mnd">🎯 Concepto del EP · Notas de construcción</div>
+  <div class="g2 mb14">
+    <div class="card">
+      <div class="ct">¿Qué es VERRACO VIBES?</div>
+      <div style="font-size:13px;line-height:1.7;color:var(--n600)">
+        <p style="margin-bottom:10px">El EP se llama <strong style="color:var(--n900)">VERRACO VIBES</strong> — nombre definitivo. Reemplaza completamente a "Divino Niñor / Divino Niño".</p>
+        <p style="margin-bottom:10px">El concepto ancla la identidad de Juan en sus raíces antioqueñas: <em>ser verraco</em> como actitud, resiliencia y estilo. Marinilla como escenario central. La finca, el kiosco, las personas verracas con estilo.</p>
+        <p style="margin-bottom:10px">La estética combina el mundo paisa con la propuesta urbana-romántica de Juan. No es nostalgia — es identidad con actitud.</p>
+        <div style="padding:10px 14px;background:rgba(227,30,36,.06);border-radius:10px;border-left:3px solid var(--br);font-size:12px;font-weight:700;color:var(--br)">⚠️ Narrativa completa, artes y elementos visuales se definen en la reunión del 14 mayo.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">Tracks confirmados y terminados</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:rgba(16,185,129,.06);border-radius:12px;border-left:3px solid var(--eme)">
+          <span style="font-size:18px">🎵</span>
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--n900)">Songo Sorongo</div>
+            <div style="font-size:10px;color:var(--eme);font-weight:700;text-transform:uppercase;letter-spacing:.05em">✅ Terminado · Track confirmado</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:rgba(16,185,129,.06);border-radius:12px;border-left:3px solid var(--eme)">
+          <span style="font-size:18px">🎵</span>
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--n900)">Casi</div>
+            <div style="font-size:10px;color:var(--eme);font-weight:700;text-transform:uppercase;letter-spacing:.05em">✅ Terminado · Track confirmado</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:rgba(16,185,129,.06);border-radius:12px;border-left:3px solid var(--eme)">
+          <span style="font-size:18px">🎵</span>
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--n900)">Inconclusa</div>
+            <div style="font-size:10px;color:var(--eme);font-weight:700;text-transform:uppercase;letter-spacing:.05em">✅ Terminado · Track confirmado</div>
+          </div>
+        </div>
+        <div style="padding:8px 12px;background:var(--n50);border-radius:10px;font-size:11px;color:var(--n400)">Otros tracks por confirmar en reunión 14 mayo</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RUTA AUDIOVISUAL -->
+  <div class="mnd">🎬 Ruta Audiovisual · 4 Etapas · Previo al lanzamiento</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+
+    <!-- ETAPA 1 -->
+    <div class="card" style="border-top:3px solid var(--br)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <div style="width:28px;height:28px;border-radius:50%;background:var(--br);color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div>
+        <div>
+          <div style="font-size:12px;font-weight:800;color:var(--n900)">Mini Documental — Casas Familiares</div>
+          <div style="font-size:10px;color:var(--br);font-weight:700;text-transform:uppercase;letter-spacing:.05em">Pitch disquera · 3-4 min</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--n600);line-height:1.6;margin-bottom:10px">Visita a las casas de los familiares de Juan en Marinilla. El guion explica el concepto VERRACO VIBES de forma narrativa y emocional. Función principal: <strong>acompañar el pitch del EP a la disquera</strong>.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <span class="badge b-alta">🚨 Prioridad alta</span>
+        <span class="badge b-pend">Guion pendiente</span>
+        <span class="badge b-pend">Rodaje por agendar</span>
+      </div>
+    </div>
+
+    <!-- ETAPA 2 -->
+    <div class="card" style="border-top:3px solid var(--ind)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <div style="width:28px;height:28px;border-radius:50%;background:var(--ind);color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div>
+        <div>
+          <div style="font-size:12px;font-weight:800;color:var(--n900)">Acústicos Kiosco — Finca Marinilla</div>
+          <div style="font-size:10px;color:var(--ind);font-weight:700;text-transform:uppercase;letter-spacing:.05em">TikTok · Instagram · Formato soft</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--n600);line-height:1.6;margin-bottom:10px">Grabación en el kiosco de la finca. Formato soft, ideal para redes. Tracks del EP + <strong>María Remix</strong> + <strong>freestyles originales</strong> que Juan va a escribir. Clima íntimo, estética orgánica.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <span class="badge b-alta">🚨 Prioridad alta</span>
+        <span class="badge b-pend">Freestyles por escribir</span>
+        <span class="badge b-pend">Fecha por definir</span>
+      </div>
+    </div>
+
+    <!-- ETAPA 3 -->
+    <div class="card" style="border-top:3px solid var(--eme)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <div style="width:28px;height:28px;border-radius:50%;background:var(--eme);color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</div>
+        <div>
+          <div style="font-size:12px;font-weight:800;color:var(--n900)">Live Session con Público — PRO</div>
+          <div style="font-size:10px;color:var(--eme);font-weight:700;text-transform:uppercase;letter-spacing:.05em">El punto más ambicioso · Marinilla masivo</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--n600);line-height:1.6;margin-bottom:10px">Live session producida a nivel profesional con público real. Fortalecer el concepto de Marinilla y las personas verracas — con estilo. Referente: <a href="https://www.youtube.com/watch?v=n5wxZ_OBUXk" target="_blank" style="color:var(--eme);font-weight:700">Ver video referente ↗</a></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <span class="badge b-media">⏳ Planificación</span>
+        <span class="badge b-pend">Producción por definir</span>
+        <span class="badge b-pend">Fecha por definir</span>
+      </div>
+    </div>
+
+    <!-- ETAPA 4 -->
+    <div class="card" style="border-top:3px solid var(--amb)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <div style="width:28px;height:28px;border-radius:50%;background:var(--amb);color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0">4</div>
+        <div>
+          <div style="font-size:12px;font-weight:800;color:var(--n900)">Videos Musicales del EP</div>
+          <div style="font-size:10px;color:var(--amb);font-weight:700;text-transform:uppercase;letter-spacing:.05em">Songo Sorongo · Casi · Inconclusa</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--n600);line-height:1.6;margin-bottom:10px">Videos musicales para los tracks terminados. Estética: kiosco finca, elementos antioqueños con estilo urbano. Producción a todo lo que da — alineada con la identidad VERRACO VIBES.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <span class="badge b-media">⏳ Planificación</span>
+        <span class="badge b-est">3 tracks listos</span>
+        <span class="badge b-pend">Concepto visual pendiente</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMISORA -->
+  <div class="mnd">📻 Emisora Online · VERRACO VIBES Radio</div>
+  <div class="card mb14">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div>
+        <div class="ct">Estrategia · Concepto secreto</div>
+        <div style="font-size:12px;color:var(--n600);line-height:1.7;margin-bottom:12px">No es un lanzamiento abierto — es una <strong style="color:var(--n900)">experiencia de fan basada en descubrimiento progresivo</strong>. Anclada al sitio web de Juan Duque. Pistas calculadas, sin anuncios masivos. La gente que descifre llega primero.</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:11px;padding:6px 10px;background:var(--n50);border-radius:8px;color:var(--n600)">🔗 Dominio ya disponible · Falta construcción web</div>
+          <div style="font-size:11px;padding:6px 10px;background:var(--n50);border-radius:8px;color:var(--n600)">📡 Plataforma candidata: <strong>Radio.co</strong></div>
+          <div style="font-size:11px;padding:6px 10px;background:rgba(227,30,36,.06);border-radius:8px;color:var(--br);font-weight:700">🗓️ Fecha objetivo: 27 mayo 2026</div>
+        </div>
+      </div>
+      <div>
+        <div class="ct">3 Fases de ejecución</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="padding:10px 12px;background:rgba(244,63,94,.06);border-radius:10px;border-left:3px solid var(--br)">
+            <div style="font-size:11px;font-weight:800;color:var(--br);margin-bottom:3px">FASE 1 · Investigar · 27 mayo</div>
+            <div style="font-size:11px;color:var(--n600)">Radio.co vs Live365 vs Shoutcast vs Icecast. Costos, licencias SAYCO/ACINPRO, monetización con marcas (Alkomprar, Adidas, Vogue).</div>
+          </div>
+          <div style="padding:10px 12px;background:rgba(99,102,241,.06);border-radius:10px;border-left:3px solid var(--ind)">
+            <div style="font-size:11px;font-weight:800;color:var(--ind);margin-bottom:3px">FASE 2 · Crear</div>
+            <div style="font-size:11px;color:var(--n600)">Nombre, identidad visual, setup técnico, contratación de plataforma.</div>
+          </div>
+          <div style="padding:10px 12px;background:rgba(16,185,129,.06);border-radius:10px;border-left:3px solid var(--eme)">
+            <div style="font-size:11px;font-weight:800;color:var(--eme);margin-bottom:3px">FASE 3 · Estructurar</div>
+            <div style="font-size:11px;color:var(--n600)">Programación, equipo, cronograma alineado al lanzamiento del EP y la gira.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:14px;padding:12px 14px;background:var(--n50);border-radius:12px">
+      <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--n400);margin-bottom:8px">Ideas de pistas de descubrimiento</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--n600)">
+        <span style="padding:3px 8px;background:#fff;border-radius:6px;border:1px solid var(--n200)">URL críptica en milisegundos de un video</span>
+        <span style="padding:3px 8px;background:#fff;border-radius:6px;border:1px solid var(--n200)">Botón invisible en el sitio web</span>
+        <span style="padding:3px 8px;background:#fff;border-radius:6px;border:1px solid var(--n200)">Konami code (↑↑↓↓←→←→BA)</span>
+        <span style="padding:3px 8px;background:#fff;border-radius:6px;border:1px solid var(--n200)">Código en merch del EP / artes</span>
+        <span style="padding:3px 8px;background:#fff;border-radius:6px;border:1px solid var(--n200)">Subdominio oculto radio.juanduque.com</span>
+        <span style="padding:3px 8px;background:#fff;border-radius:6px;border:1px solid var(--n200)">Página 404 que activa la emisora</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PENDIENTES DEL PROYECTO -->
+  <div class="mnd">✅ Pendientes del EP · En tiempo real</div>
+  <div class="card mb14">
+    <div class="ct">Tareas activas relacionadas con VERRACO VIBES</div>
+    <div id="vv-pend-list"></div>
+  </div>
+
+  <!-- ALERTAS UVPR -->
+  <div class="mnd">⚠️ Bloqueos UVPR · Requieren acción urgente</div>
+  <div class="card" style="border-left:3px solid var(--ros)">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="padding:10px 14px;background:rgba(244,63,94,.05);border-radius:10px">
+        <div style="font-size:12px;font-weight:800;color:var(--ros);margin-bottom:4px">📹 Crono post — piezas pendientes tras La Reina</div>
+        <div style="font-size:12px;color:var(--n600)">La Reina del Flow se publicó ✅ pero el contenido que seguía en el cronograma NO se subió ni se entregó. UVPR debe entregar las piezas. Lanzamiento Lorduy fue el 14 mayo — el crono está descalzado.</div>
+      </div>
+      <div style="padding:10px 14px;background:rgba(244,63,94,.05);border-radius:10px">
+        <div style="font-size:12px;font-weight:800;color:var(--ros);margin-bottom:4px">🎙️ Voz en off — presentación del equipo</div>
+        <div style="font-size:12px;color:var(--n600)">La grabación de la voz en off no se realizó. Responsable: UVPR. Bloqueado desde la semana del 8 mayo.</div>
+      </div>
+      <div style="padding:10px 14px;background:rgba(244,63,94,.05);border-radius:10px">
+        <div style="font-size:12px;font-weight:800;color:var(--ros);margin-bottom:4px">🎬 Plan de contenido ensayos de gira</div>
+        <div style="font-size:12px;color:var(--n600)">Los ensayos ocurrieron y se grabaron cosas pero UVPR no entregó ni definió un plan de contenido. ¿Qué piezas? ¿Qué formatos? ¿Qué fechas? Sin definir.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA SEEDS
+// ═══════════════════════════════════════════════
+const HITOS_SEED = [
+  {id:'H-001',fecha:'2026-05-14',titulo:'Premios Nuestra Tierra — 5 nominaciones',bloque:'A',categoria:'premios',criticidad:'alta',estado:'pendiente'},
+  {id:'H-002',fecha:'2026-05-16',titulo:'Show Tecate Emblema CDMX (inicio gira mundial)',bloque:'A',categoria:'show',criticidad:'alta',estado:'pendiente'},
+  {id:'H-003',fecha:'2026-05-31',titulo:'Activar Instagram + auditoría playlists + definir single',bloque:'A',categoria:'estrategia',criticidad:'media',estado:'pendiente'},
+  {id:'H-004',fecha:'2026-06-04',titulo:'Premios Tu Música Urbano — Puerto Rico',bloque:'B',categoria:'premios',criticidad:'alta',estado:'pendiente'},
+  {id:'H-005',fecha:'2026-06-04',titulo:'Lanzamiento Soley ft. Juan Duque',bloque:'B',categoria:'release',criticidad:'alta',estado:'pendiente'},
+  {id:'H-006',fecha:'2026-06-11',titulo:'Show Prom Bogotá',bloque:'B',categoria:'show',criticidad:'media',estado:'pendiente'},
+  {id:'H-007',fecha:'2026-06-14',titulo:'Lanzamiento Lorduy ft. Juan Duque',bloque:'B',categoria:'release',criticidad:'media',estado:'pendiente'},
+  {id:'H-008',fecha:'2026-07-22',titulo:'Gira Europa (Reservado)',bloque:'C',categoria:'show',criticidad:'alta',estado:'pendiente'},
+  {id:'H-009',fecha:'2026-07-31',titulo:'Lanzamiento EP VERRACO VIBES',bloque:'C',categoria:'release',criticidad:'alta',estado:'en_progreso'},
+  {id:'H-010',fecha:'2026-08-20',titulo:'Gira USA debut (Atlanta, WPB, Orlando, Miami, Chicago, NJ)',bloque:'C',categoria:'show',criticidad:'alta',estado:'pendiente'},
+  {id:'H-011',fecha:'2026-11-26',titulo:'Movistar Arena Bogotá co-headline w/ Piso 21',bloque:'futuro',categoria:'show',criticidad:'alta',estado:'bloqueado'},
+  {id:'H-012',fecha:'2024-03-01',titulo:'Firma con Warner Music',bloque:'futuro',categoria:'estrategia',criticidad:'alta',estado:'hecho'},
+];
+
+const TRACKS = [
+  {id:'TRK-001',titulo:'Solcito',feat:'Miguel Bueno',yt:34400000,status:'evergreen',tags:['ancla']},
+  {id:'TRK-002',titulo:'Maria',feat:'',yt:13900000,status:'activo'},
+  {id:'TRK-003',titulo:'Maria Remix',feat:'Ryan Castro',yt:12500000,status:'activo'},
+  {id:'TRK-004',titulo:'Ojalá',feat:'Nanpa Básico',yt:7200000,status:'activo'},
+  {id:'TRK-005',titulo:'Pensando En Ti',feat:'West Blanco, Luister La Voz',yt:6900000,status:'activo'},
+  {id:'TRK-006',titulo:'Lejos De Mis Ojos',feat:'',yt:4800000,status:'activo'},
+  {id:'TRK-007',titulo:'Regalito',feat:'',yt:0,status:'activo'},
+  {id:'TRK-008',titulo:'Botecito',feat:'',yt:0,status:'activo'},
+  {id:'TRK-009',titulo:'Botecito (Versión Acústica)',feat:'',yt:0,status:'activo'},
+  {id:'TRK-010',titulo:'Plancito',feat:'',yt:0,status:'activo'},
+  {id:'TRK-011',titulo:'Rayitos',feat:'',yt:0,status:'activo'},
+  {id:'TRK-012',titulo:'En Silencio Siempre Te Amaré',feat:'',yt:0,status:'activo'},
+  {id:'TRK-013',titulo:'Flow Diferente',feat:'',yt:0,status:'activo'},
+  {id:'TRK-014',titulo:'Voldemor',feat:'',yt:0,status:'activo'},
+  {id:'TRK-015',titulo:'No Se Azaren',feat:'',yt:0,status:'activo'},
+  {id:'TRK-016',titulo:'Un Afrito',feat:'',yt:0,status:'activo'},
+  {id:'TRK-017',titulo:'Ni Con Él Ni Conmigo',feat:'Andy Rivera',yt:0,status:'activo'},
+  {id:'TRK-018',titulo:'Mis Traumas Mis Chistes',feat:'',yt:0,status:'activo',formato:'album'},
+  {id:'TRK-019',titulo:"Qué Momento Pa' Estar Vivo",feat:'',yt:0,status:'activo',formato:'EP'},
+];
+
+const KPI_BASE = {
+  fecha:'2026-04-27',
+  spotify_listeners:4600000,
+  spotify_followers:162700,
+  spotify_popularity:65,
+  instagram_followers:1030499,
+  instagram_eng:1.65,
+  tiktok_followers:780573,
+  tiktok_eng:11.51,
+  youtube_subs:79700,
+  youtube_views:86860000,
+  fan_conversion:3.54,
+  chartmetric_delta:-3250,
+};
+
+const COMUNICADOS_SEED = [
+  {fecha:'2026-05-06',titulo:'Tour Mundial 2026',archivo:'AF_COMUNICADO_TOUR_2026.pdf',id:'1Lmjf4YgSrfQzGscsTJUDuYqCvnRUL4FS',tipo:'pdf',tags:['tour']},
+  {fecha:'2025-07-17',titulo:'BP Ojalá 2025',archivo:'BP Ojalá 2025.docx',id:'1vkW-tOm4Lh2AKDlxm2YPwfc_V2EjX2uP',tipo:'docx',tags:['release']},
+  {fecha:'2025-06-05',titulo:'Comunicado Un Afrito',archivo:'COMUNICADO_UN_AFRITO.pdf',id:'150Lt2Olf7DXaButyJ-ZHcaY_MDoVHzgO',tipo:'pdf',tags:['release']},
+  {fecha:'2025-06-04',titulo:'BP Un Afrito 2025',archivo:'BP Un Afrito 2025.docx',id:'1HzIL8a9HsaleALR9X6ZW_xkuccSHF9EI',tipo:'docx',tags:['release']},
+  {fecha:'2025-05-26',titulo:'BP Cancha Garabato 2025',archivo:'BP cancha Garabato 2025.docx',id:'117hWxMUb46K1M7_xZN6q1G-lokmlt0cA',tipo:'docx',tags:['show']},
+  {fecha:'2025-05-14',titulo:'BP Tour 2025 Juan Duque',archivo:'BP Tour 2025 Juan Duque.docx',id:'1NhEAf_pelRhV48WuLybaH4gn9GgRG1Hp',tipo:'docx',tags:['tour']},
+  {fecha:'2025-05-13',titulo:'Comunicado Tour 2025',archivo:'AF_COMUNICADO_TOUR (1).pdf',id:'19QUZqVxq1Qj9C6bpTOmRTshYJWfUqQM8',tipo:'pdf',tags:['tour']},
+  {fecha:'2025-04-08',titulo:'Comunicado Fundación',archivo:'AF_COMUNICADO_FUNDACION.pdf',id:'1J2FRGPKGO-WTPH8W2H5s5oGns10pFO15',tipo:'pdf',tags:['social']},
+  {fecha:'2025-02-20',titulo:'Comunicado Becas AF',archivo:'COMUNICADO_BECAS_AF_FEBRERO2025.pdf',id:'1S-w7dMei1gY_dDGMSZTFa30_y7_mSeHb',tipo:'pdf',tags:['social']},
+  {fecha:'2025-02-19',titulo:'BP Becas Tokando Feb 2025',archivo:'BP BECAS TOKANDO FEBRERO 2025.docx',id:'1SgpkWmcAU32yfHcaiqgstAiVnC9yzfaV',tipo:'docx',tags:['social']},
+  {fecha:'2024-11-27',titulo:'Comunicado MTMC',archivo:'Comunicado MTMC.pdf',id:'1JG2L862JPXyxNByoxJOo41xVfrbaMzF8',tipo:'pdf',tags:['album']},
+  {fecha:'2024-11-21',titulo:'BP Coca Cola Flow Fest 2024',archivo:'BP COCA COLA FLOW FEST 2024.docx',id:'1dTd59ChJz9uUBEoSxNXpLrmWY7dN1hGp',tipo:'docx',tags:['show']},
+  {fecha:'2024-11-20',titulo:'BP Mis Traumas Mis Chistes',archivo:'BP MIS TRAUMAS MIS CHISTES.docx',id:'1cCTdKGzCdHF5eA4w9hMyH9y62SmE69jB',tipo:'docx',tags:['album']},
+  {fecha:'2024-10-08',titulo:'Comunicado No Se Azaren',archivo:'Comunicado NO SE AZAREN.pdf',id:'1aL1mvWc7NcxmhmeHFRyEX0GiYRb8Veco',tipo:'pdf',tags:['release']},
+  {fecha:'2024-10-08',titulo:'Boletín No Se Azaren V1',archivo:'BOLETÍN PRENSA NO SE AZAREN V1.docx',id:'1sb6Ts0BGddUqccxeWbpWm07IoEQVjc9F',tipo:'docx',tags:['release']},
+  {fecha:'2024-09-05',titulo:'Actualidad Juan Duque Septiembre 2024',archivo:'actualidad JUAN DUQUE para septiembre 2024 v1.docx',id:'1QZRRz5eidFeiXRhgdRyCx2ba0IfK5b3p',tipo:'docx',tags:['general']},
+  {fecha:'2024-09-05',titulo:'Septiembre Comunicados de prensa',archivo:'Septiembre Comunicados de prensa .pdf',id:'17lPFeQLmRQ4H6nqtUCR35V3xamItcPrI',tipo:'pdf',tags:['general']},
+  {fecha:'2024-08-22',titulo:'Prensa JD x Andy Rivera',archivo:'Prensa JDXANDY Ni con el ni conmigo v1.docx',id:'1ysQyqHA55gizp3JYW3S-Ffeo07mcWgjX',tipo:'docx',tags:['colab']},
+  {fecha:'2024-08-22',titulo:'Comunicado Andy x Juan',archivo:'Comunicado AndyxJuan.pdf',id:'1D44-izSj1_JgNK18sKn-SOh7DlfmMzdc',tipo:'pdf',tags:['colab']},
+  {fecha:'2024-08-14',titulo:'Comunicado JD x Piso 21 CDMX',archivo:'Comunicado Juan Duque x Piso 21 CDMX.pdf',id:'1lgpjeK7KTBY_fFuNT-XVnIjjkmvzVVGa',tipo:'pdf',tags:['show','colab']},
+  {fecha:'2024-08-13',titulo:'JD & Piso 21 en CDMX',archivo:'Juan Duque & Piso 21 en CDMX v1 agosto 13.docx',id:'1U9uAQCQ_F8wFro8FVeuaWntpxgW0370w',tipo:'docx',tags:['show']},
+  {fecha:'2024-08-01',titulo:'Fin QMPEV',archivo:'fin QMPEV v2.docx',id:'1hYHU1VyaFgwW4ZlyYV5aWTOC-1mysLlQ',tipo:'docx',tags:['EP']},
+  {fecha:'2024-07-20',titulo:'Comunicado Show QMPEV Medellín',archivo:'Comunicado show QMPEV Medellin 2024.pdf',id:'1x7Vq3mgyYyXgtp39epzOvOfqQovFDvil',tipo:'pdf',tags:['show']},
+  {fecha:'2024-07-19',titulo:'BP Show Medellín Julio 19',archivo:'BOLETIN DE PRENSA JUAN DUQUE PROMO SHOW MEDELLÍN JULIO 19 final.docx',id:'1GamaiMq_Lt1L4wEzPDMu1PVRpWXc0Izt',tipo:'docx',tags:['show']},
+  {fecha:'2024-07-12',titulo:'Comunicado Heat & Medellín',archivo:'comunicado heat y medellin julio 12 2024.docx',id:'1LMjxy3IWwxn9-fi_Mu7OZqkcjSYy44_F',tipo:'docx',tags:['show']},
+  {fecha:'2024-05-17',titulo:'Comunicado Voldemor',archivo:'COMUNICADO DE PRENSA voldemor v3.docx',id:'1F91m7lwVDQgytt9HoaxRaRToaNRaCuA9',tipo:'docx',tags:['release']},
+  {fecha:'2024-05-16',titulo:'Comunicado Voldemor PDF',archivo:'COMUNICADO DE PRENSA voldemor v3.pdf',id:'1S_DT2g5X08BhddvO_6OtO2fr-GIT_ckh',tipo:'pdf',tags:['release']},
+  {fecha:'2024-05-06',titulo:'Comunicado F1',archivo:'Comunicado F1.pdf',id:'19BhQ_-_fG-LXZUENfe1jnV2Kghu73M__',tipo:'pdf',tags:['show']},
+  {fecha:'2024-04-23',titulo:'Comunicado QMPEV Tour',archivo:'Comunicado QMPEV TOUR.pdf',id:'1xleY9DEZPlm9Nm4LlxDFbMcvPySbZb0U',tipo:'pdf',tags:['tour']},
+  {fecha:'2024-04-20',titulo:'Boletín Tour QMPEV 2024',archivo:'Boletín de prensa TOUR QMPEV 2024.docx',id:'17J2PT3RgYG4SUlc5twapCW1ZdMuu0QiU',tipo:'docx',tags:['tour']},
+  {fecha:'2024-03-20',titulo:'Rueda de Prensa Premios Nuestra Tierra',archivo:'RUEDA DE PRENSA JUAN DUQUE - PREMIOS NUESTRA TIERRA.pdf',id:'1vBsEINflB4Dnb71HN3i4zTXeHjXW6UZr',tipo:'pdf',tags:['premios']},
+  {fecha:'2024-03-20',titulo:'Boletín Marzo 20 2024',archivo:'Boletín de prensa marzo 20 2024.docx',id:'1NeTzwsvEojRDOtLc7Ldxsi8gceiJxykx',tipo:'docx',tags:['general']},
+  {fecha:'2024-03-13',titulo:'Comunicado Lejos De Mis Ojos',archivo:'comunicado lejos de mis ojos.docx',id:'1A6Wvvd5ctcVMvflPNCaH4isEO12TJiGN',tipo:'docx',tags:['release']},
+  {fecha:'2024-03-12',titulo:'Rueda de Prensa LDMO',archivo:'V3_RUEDA DE PRENSA LDMO - JUAN DUQUE.pdf',id:'1Bhunf_3aI9pTrfajEiUMFtXbua61TNPV',tipo:'pdf',tags:['release']},
+  {fecha:'2024-03-06',titulo:'Comunicado Firma Warner Music',archivo:'comunicado firma con warner.docx',id:'1wyurpd0OYmcKOZHadjTQZqln9asAb75q',tipo:'docx',tags:['estrategia']},
+  {fecha:'2024-03-06',titulo:'Draft Press Release Juan Duque',archivo:'DRAFT JUAN DUQUE PRESS RELEASE.docx',id:'1u5OtO-f8iCaTqvRVLdhPyHATLus_whKW',tipo:'docx',tags:['general']},
+  {fecha:'2023-12-06',titulo:'Comunicado Maria Malory',archivo:'Comunicado de prensa MARIA MALORY.docx',id:'1Ru0FowdLpRCbfEy1ieLejBh7ShDzArB8',tipo:'docx',tags:['release']},
+  {fecha:'2023-11-09',titulo:'Comunicado QMPEV',archivo:'COMUNICADO DE PRENSA QMPEV.docx',id:'1a52_hSzQviogxknpx4BTGPaj60JlwzJK',tipo:'docx',tags:['EP']},
+  {fecha:'2023-11-08',titulo:'Rueda de Prensa EP QMPEV',archivo:'RUEDA DE PRENSA EP - QMPEV - JUAN DUQUE.pdf',id:'15a55crr_b23VGcI3yU2bYLVaIuYj8QZU',tipo:'pdf',tags:['EP']},
+];
+
+// ═══════════════════════════════════════════════
+// PENDIENTES SEMILLA — Llamada Juan 2026-05-13
+// ═══════════════════════════════════════════════
+const REUNION_20260513 = [
+  {id:'P-019',tarea:'[VV · Etapa 1] Mini documental casas familiares Juan Duque — guion + rodaje',responsable:'Juan Camilo (yo)',urgencia:'alta',estado:'pendiente',fecha_objetivo:'2026-05-27',contexto:'Mini documental 3-4 min en casas de familiares de Juan. El guion explica el concepto VERRACO VIBES. Acompaña el pitch del EP a la disquera. [Llamada 13-may]',creado:'2026-05-13'},
+  {id:'P-020',tarea:'[VV · Etapa 2] Acústicos kiosco finca Marinilla — grabación TikTok / IG',responsable:'Juan Camilo (yo)',urgencia:'alta',estado:'pendiente',fecha_objetivo:'2026-06-07',contexto:'Formato soft / acústico. Kiosco de la finca en Marinilla. Grabar: tracks del EP + María Remix + freestyles originales que Juan va a escribir. Formato ideal TikTok e Instagram. [Llamada 13-may]',creado:'2026-05-13'},
+  {id:'P-021',tarea:'[VV · Etapa 3] Live Session con público Marinilla — producción PRO',responsable:'Juan Camilo (yo)',urgencia:'alta',estado:'pendiente',fecha_objetivo:'2026-06-30',contexto:'Live session masiva con público. Referente: https://www.youtube.com/watch?v=n5wxZ_OBUXk — fortalecer concepto Marinilla y personas verracas con estilo. El punto más ambicioso. Profundizar en reunión de concepto. [Llamada 13-may]',creado:'2026-05-13'},
+  {id:'P-022',tarea:'[VV · Etapa 4] Videos musicales EP — Songo Sorongo, Casi, Inconclusa',responsable:'Juan Camilo (yo)',urgencia:'alta',estado:'pendiente',fecha_objetivo:'2026-07-15',contexto:'Estética: kiosco finca, elementos antioqueños con estilo urbano. Tracks confirmados y terminados: Songo Sorongo, Casi, Inconclusa. Desarrollo a todo lo parecido. [Llamada 13-may]',creado:'2026-05-13'},
+  {id:'P-023',tarea:'Reunión concepto VERRACO VIBES — alinear narrativa, artes y ruta completa',responsable:'Juan Camilo (yo)',urgencia:'alta',estado:'pendiente',fecha_objetivo:'2026-05-14',contexto:'Reunión mañana. Profundizar concepto para alinear toda la ruta audiovisual y el pitch a la disquera. [Llamada 13-may]',creado:'2026-05-13'},
+  {id:'P-024',tarea:'Emisora online VERRACO VIBES — Fase 1: investigar Radio.co vs alternativas',responsable:'Juan Camilo (yo)',urgencia:'alta',estado:'pendiente',fecha_objetivo:'2026-05-20',contexto:'Investigar: Radio.co vs Live365 vs Shoutcast. Costos, licencias SAYCO/ACINPRO. Dominio ya disponible. Concepto: descubrimiento progresivo de fans. Fecha objetivo lanzamiento: 27 mayo. [Llamada 13-may]',creado:'2026-05-13'},
+  {id:'P-025',tarea:'⚠️ UVPR: entregar piezas pendientes del crono post (contenido tras La Reina)',responsable:'UVPR',urgencia:'alta',estado:'bloqueado',fecha_objetivo:'2026-05-14',contexto:'La Reina se publicó ✅ pero el contenido que seguía en el crono no se subió ni se entregó. UVPR debe entregar las piezas. [13-may]',creado:'2026-05-13'},
+  {id:'P-026',tarea:'⚠️ UVPR: grabar voz en off — presentación del equipo',responsable:'UVPR',urgencia:'alta',estado:'bloqueado',fecha_objetivo:'2026-05-14',contexto:'La grabación de voz en off aún no se realizó. Responsable: UVPR. Desbloqueado desde semana 8-may. [13-may]',creado:'2026-05-13'},
+  {id:'P-027',tarea:'⚠️ UVPR: entregar plan de contenido para los ensayos de gira',responsable:'UVPR',urgencia:'alta',estado:'bloqueado',fecha_objetivo:'2026-05-14',contexto:'Los ensayos ya ocurrieron y se grabaron cosas pero UVPR no tiene ni entregó un plan. Definir qué piezas se producen, fechas y formatos. [13-may]',creado:'2026-05-13'},
+];
+
+// ═══════════════════════════════════════════════
+// PENDIENTES SEMILLA — Reunión 2026-05-08 · CASO
+// ═══════════════════════════════════════════════
+const REUNION_20260508 = [
+  {id:'P-001',tarea:'Difusión link de venta general USA en canales oficiales y comunidades de fans',responsable:'Juan Camilo (yo)',urgencia:'alta',estado:'en_progreso',fecha_objetivo:'2026-05-09',contexto:'Link único Touring ya operativo. Activar esta semana en RRSS y comunidades. [Reunión 8-may]',creado:'2026-05-08'},
+  {id:'P-002',tarea:'Ajuste final video Reina del Flow — publicar 9 mayo',responsable:'UVPR',urgencia:'alta',estado:'en_progreso',fecha_objetivo:'2026-05-09',contexto:'Falta ajuste pequeño antes de publicar. Resolverlo hoy mismo. [Reunión 8-may]',creado:'2026-05-08'},
+  {id:'P-003',tarea:'Cerrar edición presentación del equipo',responsable:'UVPR',urgencia:'alta',estado:'pendiente',fecha_objetivo:'2026-05-12',contexto:'Edición pendiente en UVPR. Coordinar cierre en próximas 48h para no descalzar el calendario. [Reunión 8-may]',creado:'2026-05-08'},
+  {id:'P-004',tarea:'Grabar voz en off — presentación del equipo',responsable:'Juan Camilo (yo)',urgencia:'alta',estado:'pendiente',fecha_objetivo:'2026-05-12',contexto:'Juan Duque graba voz en off. Coordinar con UVPR en próximas 48h. Fecha límite: 12 mayo. [Reunión 8-may]',creado:'2026-05-08'},
+  {id:'P-005',tarea:'Coordinar post compartido NO ES OFICIAL con equipo Lorduy',responsable:'Juan Camilo (yo)',urgencia:'alta',estado:'pendiente',fecha_objetivo:'2026-05-14',contexto:'Formato post compartido (no lanzamiento oficial). Coordinar publicación directamente con equipo Lorduy. [Reunión 8-may]',creado:'2026-05-08'},
+  {id:'P-006',tarea:'Programar publicación video anuncio de gira',responsable:'Juan Camilo (yo)',urgencia:'media',estado:'hecho',fecha_objetivo:'2026-05-16',contexto:'Video OK y listo. Solo falta programar. [Reunión 8-may]',creado:'2026-05-08'},
+  {id:'P-007',tarea:'Edición video random de los primos',responsable:'UVPR',urgencia:'media',estado:'pendiente',fecha_objetivo:'2026-05-19',contexto:'Edición pendiente por UVPR. [Reunión 8-may]',creado:'2026-05-08'},
+  {id:'P-008',tarea:'Construir guion + requerimientos técnicos video Marinilla (casas familiares)',responsable:'Juan Camilo (yo)',urgencia:'alta',estado:'pendiente',fecha_objetivo:'2026-05-11',contexto:'Rodaje previsto semana 11-15 mayo. Sin grabar — falta guion completo y lista técnica para visitar casas familiares de Juan. [Reunión 8-may]',creado:'2026-05-08'},
+  {id:'P-009',tarea:'Rodaje video Marinilla — visita casas familiares de Juan',responsable:'Juan Camilo (yo)',urgencia:'alta',estado:'pendiente',fecha_objetivo:'2026-05-15',contexto:'Semana 11-15 mayo. Depende de guion y reqs técnicos (P-008). Equipo audiovisual en set. [Reunión 8-may]',creado:'2026-05-08'},
+  {id:'P-010',tarea:'Definir dinámica de captura de contenido en ensayos',responsable:'Juan Camilo (yo)',urgencia:'alta',estado:'pendiente',fecha_objetivo:'2026-05-18',contexto:'Ensayos confirmados lunes y martes 4-8pm. Definir dinámica antes del 18 mayo. [Reunión 8-may]',creado:'2026-05-08'},
+  {id:'P-011',tarea:'Grabación contenido en ensayos (lun + mar 4-8 pm)',responsable:'Juan Camilo (yo)',urgencia:'media',estado:'en_progreso',fecha_objetivo:'2026-05-19',contexto:'Ensayos lunes 18 y martes 19 mayo, 4-8pm. Dinámica de captura debe estar definida antes. [Reunión 8-may]',creado:'2026-05-08'},
+  {id:'P-012',tarea:'Producir contenido de apertura SORRY feat Soley',responsable:'Juan Camilo (yo)',urgencia:'media',estado:'pendiente',fecha_objetivo:'2026-06-01',contexto:'Apertura previa al lanzamiento del 4 de junio. Pendiente de producir. Con UVPR. [Reunión 8-may]',creado:'2026-05-08'},
+  {id:'P-013',tarea:'Lanzamiento SORRY feat Soley — confirmar y cerrar piezas finales',responsable:'Juan Camilo (yo)',urgencia:'media',estado:'pendiente',fecha_objetivo:'2026-06-04',contexto:'Fecha confirmada 4 de junio. Piezas finales por cerrar. Juan Duque + equipo creativo. Alinear con Jhonatan (PR). [Reunión 8-may]',creado:'2026-05-08'},
+  {id:'P-014',tarea:'Pulir propuesta jingle ALKOMPRAR — canción candidata: Un Afrito',responsable:'Federico López',urgencia:'alta',estado:'en_progreso',fecha_objetivo:'2026-05-14',contexto:'Gestión: Fede López + Camilo Arlo. Tomar Un Afrito y modificarla como jingle comercial. Pulir antes de bajar a producción. [Reunión 8-may]',creado:'2026-05-08'},
+  {id:'P-015',tarea:'Enviar invitaciones Google Calendar al equipo (cronograma 9-may → 4-jun)',responsable:'Juan Camilo (yo)',urgencia:'alta',estado:'pendiente',fecha_objetivo:'2026-05-09',contexto:'Hoy. Correos: federicoduquep@gmail.com · creative.dir@uvpr.net · juandg079@gmail.com · svargas391@gmail.com · sebasmg122001@gmail.com · risasmgonzalez@gmail.com · mfpalacioescobar@gmail.com · eltio@downtowngroup.com.co [Reunión 8-may]',creado:'2026-05-08'},
+  {id:'P-016',tarea:'EP VERRACO VIBES — aterrizar concepto, artes y ruta de lanzamiento',responsable:'Juan Camilo (yo)',urgencia:'alta',estado:'en_progreso',fecha_objetivo:'2026-05-31',contexto:'Nombre confirmado: VERRACO VIBES (reemplaza Divino Niñor). Tracks terminados: Songo Sorongo, Casi, Inconclusa. Reunión concepto 14 mayo. [13-may]',creado:'2026-05-08'},
+  {id:'P-017',tarea:'Movistar Arena — gestión del bloqueo con Breakfast',responsable:'Juan Camilo Rueda',urgencia:'baja',estado:'bloqueado',fecha_objetivo:'',contexto:'En pausa. No avanzar piezas finales hasta desbloqueo con Breakfast. Explorando opciones. [Reunión 8-may]',creado:'2026-05-08'},
+  {id:'P-018',tarea:'Rodaje VOGUE',responsable:'María Fernanda Palacio',urgencia:'media',estado:'en_progreso',fecha_objetivo:'',contexto:'Sigue en pie. María Fernanda Palacio + Federico Duque. Administración en curso. [Reunión 8-may]',creado:'2026-05-08'},
+  {id:'P-019',tarea:'Campaña Adidas — coordinar logística de publicaciones',responsable:'Federico López',urgencia:'alta',estado:'en_progreso',fecha_objetivo:'2026-05-14',contexto:'Contenido listo. Falta coordinar logística de publicaciones. Juan / Camilo Arlo / Fede López. [Reunión 8-may]',creado:'2026-05-08'},
+];
+
+const GIRA_PARADAS = [
+  {ciudad:'Ciudad de México',pais:'México',fecha:'2026-05-16',tipo:'show'},
+  {ciudad:'Cancún',pais:'México',fecha:'2026-06-26',tipo:'show'},
+  {ciudad:'Cádiz',pais:'España',fecha:'2026-07',tipo:'show'},
+  {ciudad:'Gran Canaria',pais:'España',fecha:'2026-07',tipo:'show'},
+  {ciudad:'Mallorca',pais:'España',fecha:'2026-07',tipo:'show'},
+  {ciudad:'Madrid',pais:'España',fecha:'2026-07',tipo:'show'},
+  {ciudad:'Tenerife',pais:'España',fecha:'2026-07',tipo:'show'},
+  {ciudad:'Marbella',pais:'España',fecha:'2026-07',tipo:'show'},
+  {ciudad:'La Palma',pais:'España',fecha:'2026-07',tipo:'show'},
+  {ciudad:'Atlanta',pais:'USA',fecha:'2026-08',tipo:'show'},
+  {ciudad:'West Palm Beach',pais:'USA',fecha:'2026-08',tipo:'show'},
+  {ciudad:'Orlando',pais:'USA',fecha:'2026-08',tipo:'show'},
+  {ciudad:'Miami',pais:'USA',fecha:'2026-08',tipo:'show'},
+  {ciudad:'Chicago',pais:'USA',fecha:'2026-08',tipo:'show'},
+  {ciudad:'Nueva Jersey',pais:'USA',fecha:'2026-08',tipo:'show'},
+  {ciudad:'Bogotá',pais:'Colombia',fecha:'2026-11-26',tipo:'show'},
+];
+
+const CAL_ID = 'c_9df5d9ba173fec902dafdfbedae3c1f3df0b8c017f15ca502ff1f2a735a965e0@group.calendar.google.com';
+const FANS_ID = '1Ndz_oXzeDHhG-mPUV20E9lB0Hc0B4VqhIFrelwMNCXk';
+
+// ═══════════════════════════════════════════════
+// MCP HELPERS
+// ═══════════════════════════════════════════════
+async function mcpListEvents(){
+  const now = new Date().toISOString();
+  const end = new Date(Date.now()+200*24*3600*1000).toISOString();
+  return await window.cowork.callMcpTool('mcp__6518c646-3a1a-44df-a154-565f585a9a7e__list_events',{
+    calendarId:CAL_ID,startTime:now,endTime:end,orderBy:'startTime',timeZone:'America/Bogota'
+  });
+}
+async function mcpReadFile(fileId){
+  return await window.cowork.callMcpTool('mcp__ba61366f-440f-4d3a-8f29-48fc0595642d__read_file_content',{fileId});
+}
+async function mcpSearchFiles(query,pageSize=50){
+  return await window.cowork.callMcpTool('mcp__ba61366f-440f-4d3a-8f29-48fc0595642d__search_files',{query,pageSize,excludeContentSnippets:true});
+}
+async function mcpRecentFiles(){
+  return await window.cowork.callMcpTool('mcp__ba61366f-440f-4d3a-8f29-48fc0595642d__list_recent_files',{pageSize:30,orderBy:'lastModified'});
+}
+
+// ═══════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════
+function fmtNum(n){if(!n||n===0)return'—';if(n>=1000000)return(n/1000000).toFixed(1)+'M';if(n>=1000)return(n/1000).toFixed(0)+'K';return n;}
+function fmtDate(d){if(!d)return'—';const dt=new Date(d+'T12:00:00');return dt.toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'});}
+function fmtDateShort(d){if(!d)return'—';const dt=new Date(d+'T12:00:00');return dt.toLocaleDateString('es-CO',{day:'numeric',month:'short'});}
+function dayOf(d){return new Date(d+'T12:00:00').getDate();}
+function monOf(d){return new Date(d+'T12:00:00').toLocaleDateString('es-CO',{month:'short'}).toUpperCase();}
+function genId(prefix,arr){const max=arr.reduce((m,x)=>{const n=parseInt((x.id||'').split('-')[1]||0);return n>m?n:m;},0);return `${prefix}-${String(max+1).padStart(3,'0')}`;}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fileIcon(tipo){return tipo==='pdf'?'📄':tipo==='docx'?'📝':'📎';}
+function now8601(){return new Date().toISOString().split('T')[0];}
+
+// ═══════════════════════════════════════════════
+// TAB NAVIGATION
+// ═══════════════════════════════════════════════
+const tabLoaded={};
+function switchTab(id){
+  document.querySelectorAll('.tp').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('tp-'+id).classList.add('active');
+  document.querySelectorAll('.ni').forEach(n=>{if(n.getAttribute('onclick')===`switchTab('${id}')`){n.classList.add('active');}});
+  if(!tabLoaded[id]){tabLoaded[id]=true;initTab(id);}
+  document.getElementById('last-sync').textContent=new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+}
+function initTab(id){
+  if(id==='pendientes')initPendientes();
+  if(id==='hitos')initHitos();
+  if(id==='calendario')loadCalendario();
+  if(id==='indicadores')initIndicadores();
+  if(id==='pipeline')initPipeline();
+  if(id==='catalogo')initCatalogo();
+  if(id==='fans')loadFans();
+  if(id==='pr'){loadPRFiles();renderPRStatic();}
+  if(id==='drive')loadDrive();
+  if(id==='altpages')renderAltSnapshots();
+  if(id==='verraco')renderVerracoVibes();
+}
+
+function renderVerracoVibes(){
+  const el=document.getElementById('vv-pend-list');if(!el)return;
+  const pend=JSON.parse(localStorage.getItem('cdm2_pend')||'[]');
+  // Mostrar tareas relacionadas con VERRACO VIBES (P-016..P-027 + P-008, P-009)
+  const vvIds=new Set(['P-008','P-009','P-016','P-019','P-020','P-021','P-022','P-023','P-024','P-025','P-026','P-027']);
+  const items=pend.filter(p=>vvIds.has(p.id));
+  if(!items.length){el.innerHTML='<div style="font-size:11px;color:var(--n400);padding:10px 0">No hay pendientes activos del EP por ahora.</div>';return;}
+  const colEst={pendiente:'b-pend',en_progreso:'b-prog',bloqueado:'b-bloq',hecho:'b-done'};
+  const colUrg={alta:'b-alta',media:'b-media',baja:'b-baja'};
+  const lblEst={pendiente:'Pendiente',en_progreso:'En progreso',bloqueado:'Bloqueado',hecho:'Hecho ✅'};
+  el.innerHTML=items.map(p=>`
+    <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--ios-sep)">
+      <div style="flex:1">
+        <div style="font-size:12px;font-weight:700;color:${p.estado==='hecho'?'var(--n400)':'var(--n900)'};${p.estado==='hecho'?'text-decoration:line-through':''}">${p.tarea}</div>
+        <div style="font-size:10px;color:var(--n400);margin-top:2px">${p.responsable}${p.fecha_objetivo?' · '+p.fecha_objetivo:''}</div>
+        ${p.contexto?`<div style="font-size:10px;color:var(--n400);margin-top:3px;line-height:1.5">${p.contexto}</div>`:''}
+      </div>
+      <div style="display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end">
+        <span class="badge ${colUrg[p.urgencia]}">${p.urgencia}</span>
+        <span class="badge ${colEst[p.estado]}">${lblEst[p.estado]}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+// TAB 1: PENDIENTES
+// ═══════════════════════════════════════════════
+let PEND=[];
+function initPendientes(){
+  // Importar semilla de reunión 2026-05-08 si aún no fue cargada
+  const seedKey='cdm2_seed_20260508';
+  PEND=JSON.parse(localStorage.getItem('cdm2_pend')||'[]');
+  if(!localStorage.getItem(seedKey)){
+    const existIds=new Set(PEND.map(p=>p.id));
+    REUNION_20260508.forEach(p=>{if(!existIds.has(p.id))PEND.push(p);});
+    localStorage.setItem('cdm2_pend',JSON.stringify(PEND));
+    localStorage.setItem(seedKey,'1');
+  }
+  // Actualizaciones 2026-05-13: corrección de estados + nuevas tareas
+  const seedKey13='cdm2_seed_20260513';
+  if(!localStorage.getItem(seedKey13)){
+    // Forzar estados correctos para tareas completadas o actualizadas
+    PEND=PEND.map(p=>{
+      if(p.id==='P-001')return{...p,estado:'hecho',contexto:p.contexto+' ✅ Link enviado 13-may.'};
+      if(p.id==='P-002')return{...p,estado:'hecho',contexto:p.contexto+' ✅ La Reina publicada. ⚠️ Contenido posterior no entregado por UVPR → ver P-025.'};
+      if(p.id==='P-005')return{...p,estado:'hecho',contexto:p.contexto+' ✅ Post Lorduy publicado 14-may.'};
+      if(p.id==='P-004')return{...p,responsable:'UVPR',contexto:p.contexto+' ⚠️ Responsable real: UVPR. No grabada aún → ver P-026.'};
+      if(p.id==='P-016')return{...p,tarea:'EP VERRACO VIBES — aterrizar concepto, artes y ruta de lanzamiento',responsable:'Juan Camilo (yo)',urgencia:'alta',estado:'en_progreso',contexto:'Nombre confirmado: VERRACO VIBES (reemplaza Divino Niñor). Tracks terminados: Songo Sorongo, Casi, Inconclusa. Reunión concepto 14 mayo. [13-may]'};
+      return p;
+    });
+    // Agregar nuevas tareas del 13 mayo
+    const existIds2=new Set(PEND.map(p=>p.id));
+    REUNION_20260513.forEach(p=>{if(!existIds2.has(p.id))PEND.push(p);});
+    localStorage.setItem('cdm2_pend',JSON.stringify(PEND));
+    localStorage.setItem(seedKey13,'1');
+  }
+  renderPendientes();
+}
+function savePend(){localStorage.setItem('cdm2_pend',JSON.stringify(PEND));updateBadge();}
+function updateBadge(){const active=PEND.filter(p=>p.estado!=='hecho').length;document.getElementById('badge-pend').textContent=active;document.getElementById('badge-pend').style.display=active?'':'none';}
+function addPendiente(){
+  const tarea=document.getElementById('p-tarea').value.trim();
+  if(!tarea){alert('Escribe la tarea primero.');return;}
+  const p={id:genId('P',PEND),tarea,responsable:document.getElementById('p-resp').value,urgencia:document.getElementById('p-urg').value,estado:'pendiente',fecha_objetivo:document.getElementById('p-fecha').value||'',contexto:document.getElementById('p-ctx').value.trim(),creado:now8601()};
+  PEND.unshift(p);savePend();
+  document.getElementById('p-tarea').value='';document.getElementById('p-ctx').value='';document.getElementById('p-fecha').value='';
+  renderPendientes();
+}
+function markDone(id){const p=PEND.find(x=>x.id===id);if(p){p.estado=p.estado==='hecho'?'pendiente':'hecho';p.fecha_completado=p.estado==='hecho'?now8601():'';savePend();renderPendientes();}}
+function deletePend(id){if(!confirm('¿Eliminar esta tarea?'))return;PEND=PEND.filter(x=>x.id!==id);savePend();renderPendientes();}
+function changeEstado(id,val){const p=PEND.find(x=>x.id===id);if(p){p.estado=val;savePend();renderPendientes();}}
+function renderPendientes(){
+  const fe=document.getElementById('pf-estado').value;
+  const fu=document.getElementById('pf-urg').value;
+  let list=PEND.filter(p=>(fe===''||p.estado===fe)&&(fu===''||p.urgencia===fu));
+  // Stats
+  const total=PEND.length,active=PEND.filter(p=>p.estado!=='hecho').length,alta=PEND.filter(p=>p.urgencia==='alta'&&p.estado!=='hecho').length,bloq=PEND.filter(p=>p.estado==='bloqueado').length;
+  document.getElementById('pend-stats').innerHTML=`
+    <div class="sp"><span class="sn" style="color:var(--ind)">${total}</span>total</div>
+    <div class="sp"><span class="sn" style="color:var(--amb)">${active}</span>activos</div>
+    <div class="sp"><span class="sn" style="color:var(--ros)">${alta}</span>urgencia alta</div>
+    <div class="sp"><span class="sn" style="color:var(--ros)">${bloq}</span>bloqueados</div>`;
+  updateBadge();
+  const tbody=document.getElementById('pend-body');
+  const empty=document.getElementById('pend-empty');
+  if(!list.length){tbody.innerHTML='';empty.style.display='';return;}
+  empty.style.display='none';
+  const urgBadge={alta:'b-alta',media:'b-media',baja:'b-baja'};
+  const estBadge={pendiente:'b-pend',en_progreso:'b-prog',bloqueado:'b-bloq',hecho:'b-done'};
+  tbody.innerHTML=list.map(p=>`<tr class="${p.estado==='hecho'?'done':''}">
+    <td><code style="font-size:9px;color:var(--n400)">${esc(p.id)}</code></td>
+    <td><div style="font-weight:700;font-size:12px">${esc(p.tarea)}</div>${p.contexto?`<div style="font-size:10px;color:var(--n400);margin-top:2px">${esc(p.contexto)}</div>`:''}</td>
+    <td style="white-space:nowrap">${esc(p.responsable)}</td>
+    <td><span class="badge ${urgBadge[p.urgencia]||''}">${p.urgencia}</span></td>
+    <td>
+      <select onchange="changeEstado('${p.id}',this.value)" style="font-size:10px;border:1px solid var(--n200);border-radius:6px;padding:2px 5px;background:transparent;font-family:inherit;">
+        ${['pendiente','en_progreso','bloqueado','hecho'].map(s=>`<option value="${s}"${p.estado===s?' selected':''}>${s.replace('_',' ')}</option>`).join('')}
+      </select>
+    </td>
+    <td style="white-space:nowrap;font-size:11px">${p.fecha_objetivo?fmtDateShort(p.fecha_objetivo):'—'}</td>
+    <td>
+      <div style="display:flex;gap:4px">
+        <button class="btn btn-ok" onclick="markDone('${p.id}')">${p.estado==='hecho'?'↩ Reabrir':'✓ OK'}</button>
+        <button class="btn btn-del" onclick="deletePend('${p.id}')">✕</button>
+      </div>
+    </td>
+  </tr>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+// TAB 2: HITOS
+// ═══════════════════════════════════════════════
+let HITOS=[];
+function initHitos(){
+  HITOS=JSON.parse(localStorage.getItem('cdm2_hitos')||'null');
+  if(!HITOS){HITOS=[...HITOS_SEED];localStorage.setItem('cdm2_hitos',JSON.stringify(HITOS));}
+  renderHitos();
+}
+function addHito(){
+  const titulo=document.getElementById('h-ttl').value.trim();
+  if(!titulo){alert('Escribe el título del hito.');return;}
+  const h={id:genId('H',HITOS),titulo,fecha:document.getElementById('h-fecha').value||now8601(),bloque:document.getElementById('h-blq').value,categoria:document.getElementById('h-cat').value,criticidad:document.getElementById('h-crit').value,estado:'pendiente'};
+  HITOS.push(h);HITOS.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  localStorage.setItem('cdm2_hitos',JSON.stringify(HITOS));
+  document.getElementById('h-ttl').value='';renderHitos();
+}
+function changeHitoEstado(id,val){const h=HITOS.find(x=>x.id===id);if(h){h.estado=val;localStorage.setItem('cdm2_hitos',JSON.stringify(HITOS));renderHitos();}}
+function renderHitos(){
+  // Resumen
+  const total=HITOS.length,done=HITOS.filter(h=>h.estado==='hecho').length,bloq=HITOS.filter(h=>h.estado==='bloqueado').length;
+  const today=now8601();const upcoming=HITOS.filter(h=>h.fecha>=today&&h.estado!=='hecho').sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,3);
+  document.getElementById('hitos-resumen').innerHTML=`
+    <div class="sr" style="margin-bottom:10px">
+      <div class="sp"><span class="sn" style="color:var(--ind)">${total}</span>total</div>
+      <div class="sp"><span class="sn" style="color:var(--eme)">${done}</span>completados</div>
+      <div class="sp"><span class="sn" style="color:var(--ros)">${bloq}</span>bloqueados</div>
+    </div>
+    ${upcoming.length?`<div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--n400);margin-bottom:6px">Próximos</div>`:''}
+    ${upcoming.map(h=>`<div style="display:flex;gap:6px;align-items:center;margin-bottom:5px;font-size:11px"><span class="badge b-${h.categoria==='show'?'show':h.categoria==='release'?'rel':h.categoria==='premios'?'prm':'est'}">${h.categoria}</span><span style="color:var(--n400);min-width:55px">${fmtDateShort(h.fecha)}</span><strong>${esc(h.titulo)}</strong></div>`).join('')}`;
+  // Timeline by bloque
+  const bloques=['A','B','C','futuro'];
+  const blqLabels={A:'Bloque A · Mayo 2026',B:'Bloque B · Junio 2026',C:'Bloque C · Julio 2026',futuro:'Más adelante'};
+  const blqClass={A:'blq-A',B:'blq-B',C:'blq-C',futuro:'blq-fut'};
+  const catDot={show:'show',release:'release',premios:'premios',estrategia:'estrategia'};
+  let html='';
+  bloques.forEach(blq=>{
+    const items=HITOS.filter(h=>h.bloque===blq).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+    if(!items.length)return;
+    html+=`<div class="card mb14"><div class="blq-hdr ${blqClass[blq]}">${blqLabels[blq]} <span style="margin-left:auto;font-size:10px;opacity:.7">${items.length} hitos</span></div><div class="tl">`;
+    items.forEach(h=>{
+      const dotClass=[catDot[h.categoria]||'',h.estado==='hecho'?'hecho':'',h.estado==='bloqueado'?'bloqueado':''].filter(Boolean).join(' ');
+      html+=`<div class="tli">
+        <div class="tld ${dotClass}"></div>
+        <div class="tl-date">${fmtDate(h.fecha)}</div>
+        <div class="tl-title">${esc(h.titulo)}</div>
+        <div class="tl-meta">
+          <span class="badge b-${h.categoria==='show'?'show':h.categoria==='release'?'rel':h.categoria==='premios'?'prm':'est'}">${h.categoria}</span>
+          <span class="badge b-${h.criticidad==='alta'?'alta':h.criticidad==='media'?'media':'baja'}">${h.criticidad}</span>
+          <select onchange="changeHitoEstado('${h.id}',this.value)" style="font-size:9px;border:1px solid var(--n200);border-radius:5px;padding:1px 4px;background:transparent;font-family:inherit;">
+            ${['pendiente','en_progreso','bloqueado','hecho'].map(s=>`<option value="${s}"${h.estado===s?' selected':''}>${s.replace('_',' ')}</option>`).join('')}
+          </select>
+        </div>
+      </div>`;
+    });
+    html+='</div></div>';
+  });
+  document.getElementById('hitos-timeline').innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════
+// TAB 3: CALENDARIO — seed hardcoded (2026-05-09)
+// ═══════════════════════════════════════════════
+const CAL_SEED=[
+  {summary:'Ensayos',start:{date:'2026-05-11'}},
+  {summary:'Ensayos',start:{date:'2026-05-12'}},
+  {summary:'Lanzamiento Lorduy ft. Juan Duque',start:{date:'2026-05-14'}},
+  {summary:'Show - Afterparty CDMX',start:{date:'2026-05-16'}},
+  {summary:'Show - CDMX / Tecate Emblema',start:{date:'2026-05-16'}},
+  {summary:'Casa de los Famosos Piso 21',start:{date:'2026-05-29'}},
+  {summary:'Premios Tu Musica Urbano',start:{date:'2026-06-04'}},
+  {summary:'Lanzamiento Soley ft. Juan Duque',start:{date:'2026-06-04'}},
+  {summary:'Show - Prom Bogotá',start:{date:'2026-06-11'}},
+  {summary:'Jurado MML',start:{date:'2026-06-13'}},
+  {summary:'Bloqueado Grupos COL',start:{date:'2026-06-16'}},
+  {summary:'TBC Xcape - Cancun',start:{date:'2026-06-26'}},
+  {summary:'Reservado Europa',start:{date:'2026-07-22'}},
+  {summary:'US',start:{date:'2026-08-20'}},
+  {summary:'Matrimonio Coss',start:{date:'2026-08-22'}},
+  {summary:'Aleja y la Grua',start:{date:'2026-10-24'}},
+  {summary:'Ryan Bogotá',start:{date:'2026-10-31'}},
+  {summary:'Show Bogotá @ Movistar Arena w/ Piso 21',start:{date:'2026-11-26'}},
+];
+async function loadCalendario(forceRefresh){
+  const el=document.getElementById('cal-content');
+  // 1. Render seed data immediately so the page is never blank
+  const cached=JSON.parse(localStorage.getItem('cdm2_cal_cache')||'null');
+  renderCalendario(cached||CAL_SEED,!!cached);
+  // 2. Try to refresh from MCP in background
+  try{
+    el.insertAdjacentHTML('afterbegin','<div id="cal-sync-bar" style="font-size:10px;color:var(--n400);padding:6px 0 10px;display:flex;align-items:center;gap:6px"><div class="spin" style="width:12px;height:12px;border-width:2px"></div>Sincronizando con Google Calendar...</div>');
+    const res=await Promise.race([
+      mcpListEvents(),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),15000))
+    ]);
+    const events=(res&&res.events)||[];
+    if(events.length){
+      localStorage.setItem('cdm2_cal_cache',JSON.stringify(events));
+      localStorage.setItem('cdm2_cal_ts',new Date().toISOString());
+      renderCalendario(events,false);
+    }
+  }catch(e){
+    const bar=document.getElementById('cal-sync-bar');
+    if(bar)bar.innerHTML=`<span style="color:var(--amb)">⚠ Sin conexión al calendario — mostrando datos guardados</span>`;
+  }
+}
+let calLastTs=null;
+function evType(summary){
+  const s=(summary||'').toLowerCase();
+  if(s.includes('show')||s.includes('concierto'))return{label:'Show',cls:'b-show'};
+  if(s.includes('lanzamiento'))return{label:'Release',cls:'b-rel'};
+  if(s.includes('premios')||s.includes('premio'))return{label:'Premios',cls:'b-prm'};
+  if(s.includes('reservado')||s.includes('bloqueado'))return{label:'Reservado',cls:'b-fut'};
+  if(s.includes('ensayo'))return{label:'Ensayo',cls:'b-est'};
+  return{label:'Agenda',cls:'b-act'};
+}
+function renderCalendario(events,fromCache){
+  if(!events||!events.length){document.getElementById('cal-content').innerHTML='<div class="emp"><div class="eico">📅</div><p>No hay eventos próximos en el calendario.</p></div>';return;}
+  // Filter only future events (from today)
+  const today=now8601();
+  const future=events.filter(ev=>{
+    const d=(ev.start.date||ev.start.dateTime||'').slice(0,10);
+    return d>=today;
+  });
+  const byMonth={};
+  (future.length?future:events).forEach(ev=>{
+    const d=(ev.start.date||ev.start.dateTime||'').slice(0,7);
+    if(!byMonth[d])byMonth[d]=[];
+    byMonth[d].push(ev);
+  });
+  const ts=localStorage.getItem('cdm2_cal_ts');
+  const srcLabel=fromCache&&ts?`Caché · ${new Date(ts).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:fromCache?'Datos guardados':'Google Calendar';
+  const show=future.length||events.length;
+  let html=`<div style="display:flex;gap:8px;margin-bottom:4px;flex-wrap:wrap;align-items:center">
+    <div class="sp"><span class="sn" style="color:var(--ind)">${show}</span>eventos</div>
+    <div class="sp"><span class="sn" style="color:var(--eme)">${Object.keys(byMonth).length}</span>meses</div>
+    <div style="margin-left:auto;font-size:9px;color:var(--n400);font-weight:600">${srcLabel}</div>
+  </div>`;
+  const MONTHS={'05':'Mayo','06':'Junio','07':'Julio','08':'Agosto','09':'Septiembre','10':'Octubre','11':'Noviembre','12':'Diciembre'};
+  Object.keys(byMonth).sort().forEach(key=>{
+    const m=key.split('-')[1];
+    const y=key.split('-')[0];
+    const label=(MONTHS[m]||key)+' '+y;
+    html+=`<div class="mnd">${label}</div>`;
+    byMonth[key].forEach(ev=>{
+      const d=(ev.start.date||ev.start.dateTime||'').slice(0,10);
+      const type=evType(ev.summary);
+      html+=`<div class="ev">
+        <div class="ev-db"><div class="ev-day">${d?dayOf(d):'?'}</div><div class="ev-mon">${d?monOf(d):''}</div></div>
+        <div style="flex:1"><div class="ev-ttl">${esc(ev.summary||'Sin título')}</div><span class="badge ${type.cls} ev-typ">${type.label}</span></div>
+      </div>`;
+    });
+  });
+  document.getElementById('cal-content').innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════
+// TAB 4: INDICADORES (Chartmetric Overview · Abr 2026)
+// ═══════════════════════════════════════════════
+function initIndicadores(){
+  const el=document.getElementById('ind-content');
+  const today=new Date();
+  const dayOfMonth=today.getDate();
+  const monthKey=today.toISOString().slice(0,7);
+  const updKey='cdm2_ind_upd_'+monthKey;
+  const needsUpdate=dayOfMonth>=10&&!localStorage.getItem(updKey);
+
+  // ── Helpers ─────────────────────────────────
+  function gauge(lbl,pct,lvl,color){
+    return `<div class="gauge-card">
+      <div class="gauge-lbl">${lbl}</div>
+      <div style="background:var(--n200);border-radius:20px;height:8px;margin:10px 0 8px;overflow:hidden">
+        <div style="width:${pct}%;height:100%;background:${color};border-radius:20px;transition:width .6s ease"></div>
+      </div>
+      <div class="gauge-val" style="color:${color}">${lvl}</div>
+      <div style="font-size:9px;color:var(--n400);margin-top:3px;font-weight:700">${pct}%</div>
+    </div>`;
+  }
+  function concl(icon,txt){
+    return `<div class="ic brand mb14"><span class="ic-ico">${icon}</span><div><div class="ic-ttl">Conclusión</div><div class="ic-body">${txt}</div></div></div>`;
+  }
+  function geoRow(flag,city,val,chg,up){
+    const arr=up===null?'→':up?'▲':'▼';
+    const col=up===null?'var(--n400)':up?'var(--eme)':'var(--ros)';
+    return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <div style="min-width:90px;font-size:11px;font-weight:700">${flag} ${city}</div>
+      <div style="flex:1;height:4px;background:var(--brl);border-radius:2px"><div style="width:${val};height:100%;background:var(--br);border-radius:2px;opacity:.7"></div></div>
+      <div style="font-size:11px;font-weight:800;min-width:50px;text-align:right">${val}</div>
+      <div style="font-size:9px;font-weight:800;color:${col}">${arr}${chg}</div>
+    </div>`;
+  }
+  function track(i,title,metric,val,barPct,barColor){
+    return `<div class="tr-row">
+      <div class="tr-pos">#${i}</div>
+      <div class="tr-nm">${esc(title)}</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-left:auto">
+        <div style="width:${barPct}px;height:3px;background:${barColor};border-radius:2px;opacity:.75"></div>
+        <div class="tr-val">${metric} <strong>${val}</strong></div>
+      </div>
+    </div>`;
+  }
+
+  let h='';
+
+  // ── ALERTA DÍA 10 ────────────────────────────
+  if(needsUpdate){
+    h+=`<div id="ind-alert" class="ic danger mb14" style="border-left-color:var(--br);background:rgba(227,30,36,.06)">
+      <span class="ic-ico">⏰</span>
+      <div style="flex:1"><div class="ic-ttl">Día ${dayOfMonth} — ¿Ya actualizaste Chartmetric este mes?</div>
+      <div class="ic-body">Cada 10 del mes: descarga el Overview en chartmetric.com y actualiza los indicadores.</div></div>
+      <button class="btn btn-ok" style="flex-shrink:0;margin-left:12px" onclick="localStorage.setItem('${updKey}','1');document.getElementById('ind-alert').remove()">✓ Listo</button>
+    </div>`;
+  }
+
+  // ── 0. EVOLUCIÓN HISTÓRICA ───────────────────
+  h+=`<div class="mnd">📈 Evolución Histórica · Dic 2025 – Abr 2026</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;align-items:stretch">
+    <div class="card" style="padding:16px 16px 12px">
+      <div class="ct" style="margin-bottom:10px">Spotify Monthly Listeners · tendencia 5 meses</div>
+      <canvas id="chart-historico" height="190"></canvas>
+    </div>
+    <div style="background:rgba(227,30,36,.05);border-radius:var(--r-lg);border-left:3px solid var(--br);padding:18px 18px 14px;display:flex;flex-direction:column;justify-content:center;gap:10px">
+      <div style="font-size:11px;font-weight:800;color:var(--br);letter-spacing:.5px;text-transform:uppercase">📈 Conclusiones · Evolución</div>
+      <div style="font-size:11px;color:var(--n600);line-height:1.55;display:flex;flex-direction:column;gap:8px">
+        <div><span style="font-weight:700;color:var(--n800)">Alcance en caída.</span> Monthly Listeners bajaron −4.4% en 5 meses (4.81M → 4.60M). El algoritmo de Spotify está reduciendo exposición editorial.</div>
+        <div><span style="font-weight:700;color:#1DB954">Base fiel creciendo.</span> Spotify Followers +10.3% (147k → 162k) — quienes escuchan se convierten en seguidores. Conversión sana.</div>
+        <div><span style="font-weight:700;color:#FF0000">YouTube estable.</span> +4.3k suscriptores en 5 meses. Crecimiento lento pero constante sin campañas activas.</div>
+        <div><span style="font-weight:700;color:var(--ros)">CM Rank: alerta roja.</span> Cayó de #4,500 → #8,148 (+81% deterioro). Sin lanzamiento o entrada editorial antes de Q3, la curva continúa.</div>
+      </div>
+    </div>
+  </div>
+  <div class="g2 mb14">
+    <div class="card" style="padding:16px 16px 12px">
+      <div class="ct" style="margin-bottom:10px">Audiencia Social · Seguidores (k)</div>
+      <canvas id="chart-social" height="180"></canvas>
+    </div>
+    <div class="card" style="padding:16px 16px 12px">
+      <div class="ct" style="margin-bottom:10px">Ranking Chartmetric Global · posición</div>
+      <canvas id="chart-rank" height="180"></canvas>
+    </div>
+  </div>`;
+
+  // ── 1. TERMÓMETROS ───────────────────────────
+  h+=`<div class="mnd">📡 Estado de Carrera · Chartmetric · Abr 2026</div>
+  <div class="gauge-grid mb14">
+    ${gauge('Etapa de Carrera',72,'Corriente principal','#6366F1')}
+    ${gauge('Impulso Reciente',22,'Perdiendo impulso','#F43F5E')}
+    ${gauge('Fuerza de la Red',60,'Establecido','#10B981')}
+    ${gauge('Compromiso Social',28,'Emergente','#F59E0B')}
+  </div>
+  <div class="kgrid mb14" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="kc"><div class="kl">Ranking Chartmetric Global</div><div class="kv" style="color:var(--ros)">#8,148</div><div class="kd n">▼ 3,250 posiciones (30d)</div></div>
+    <div class="kc"><div class="kl">Ranking Colombia</div><div class="kv" style="color:var(--amb)">#77</div><div class="kd n">▼ 18 posiciones (30d)</div></div>
+    <div class="kc"><div class="kl">Audiencia Total</div><div class="kv" style="color:var(--br)">6.5M</div><div class="kd n">▼ 274.6k · -4.06%</div></div>
+  </div>
+  ${concl('🔍','Juan Duque está en corriente principal con red establecida — eso es la base sólida. El problema real: está perdiendo posiciones en todos los rankings globales y el impulso reciente marca rojo. El compromiso social emergente indica redes que no convierten audiencia pasiva en comunidad. La gira 2026 y nuevos lanzamientos son las únicas palancas para revertir la tendencia.')}`;
+
+  // ── 2. RANKINGS ──────────────────────────────
+  h+=`<div class="mnd" style="margin-top:4px">📊 Rankings por Género · 28 mar – 27 abr 2026</div>
+  <div class="rk-grid mb14">
+    <div class="rk-card"><div class="rk-genre">Hip-Hop / Rap</div><div class="rk-rank">#3,448</div><div class="rk-ch" style="color:var(--ros)">▼ 1,300</div></div>
+    <div class="rk-card"><div class="rk-genre">Dance</div><div class="rk-rank">#3,016</div><div class="rk-ch" style="color:var(--ros)">▼ 1,200</div></div>
+    <div class="rk-card"><div class="rk-genre">Latin</div><div class="rk-rank">#2,342</div><div class="rk-ch" style="color:var(--ros)">▼ 850</div></div>
+    <div class="rk-card"><div class="rk-genre">Reggaeton</div><div class="rk-rank">#486</div><div class="rk-ch" style="color:var(--ros)">▼ 129</div></div>
+    <div class="rk-card"><div class="rk-genre">Latin Hip-Hop/Rap</div><div class="rk-rank">#996</div><div class="rk-ch" style="color:var(--ros)">▼ 320</div></div>
+    <div class="rk-card"><div class="rk-genre">Latin Dance</div><div class="rk-rank">#665</div><div class="rk-ch" style="color:var(--ros)">▼ 226</div></div>
+    <div class="rk-card best"><div class="rk-genre">🏆 Urbano Latino</div><div class="rk-rank" style="color:var(--eme)">#226</div><div class="rk-ch" style="color:var(--ros)">▼ 44</div></div>
+    <div class="rk-card best" style="border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.04)"><div class="rk-genre">🥈 Reggaeton</div><div class="rk-rank" style="color:var(--amb)">#486</div><div class="rk-ch" style="color:var(--ros)">▼ 129</div></div>
+    <div class="rk-card"><div class="rk-genre">Colombia</div><div class="rk-rank" style="color:var(--ind)">#77</div><div class="rk-ch" style="color:var(--ros)">▼ 18</div></div>
+  </div>
+  <div class="g2 mb14">
+    <div class="card">
+      <div class="ct">🎵 Mejores Canciones · Score Chartmetric</div>
+      ${[['Regalito','91.3',91],['Botecito','85.0',85],['Botecito (Acústica)','84.6',85],['Plancito','81.8',82],['En Silencio Siempre Te Amaré','81.1',81],['Rayitos','80.1',80]].map(([t,s,b],i)=>track(i+1,t,'Score',s,b*0.7,'var(--br)')).join('')}
+    </div>
+    <div class="card">
+      <div class="ct">💿 Mejores Álbumes · Score Chartmetric</div>
+      ${[['Solcito','63',63],['Mis Traumas, Mis Chistes','54',54],['Ojalá','53',53],['Un Afrito','50',50],["Qué Momento Pa' Estar Vivo",'46',46],['Rayitos','46',46]].map(([t,s,b],i)=>track(i+1,t,'Score',s,b*0.85,'var(--ind)')).join('')}
+    </div>
+  </div>
+  ${concl('📌','En Urbano Latino #226 — su nicho real donde puede pelear corto plazo. Reggaeton #486 es un ranking alcanzable si los próximos singles ubican en playlists. El gap entre score de canciones (Regalito 91.3) y álbumes (Solcito 63) confirma que los features de colaboración superan al catálogo propio. Estrategia de features + gira = camino correcto.')}`;
+
+  // ── 3. CAMBIOS NOTABLES ──────────────────────
+  h+=`<div class="mnd" style="margin-top:4px">⚡ Cambios Notables · 30 mar – 27 abr 2026</div>
+  <div class="kgrid mb14">
+    <div class="kc"><div class="kl">🎵 Monthly Listeners</div><div class="kv" style="color:var(--ros)">4.6M</div><div class="kd n">▼ 302,374 · -6%</div></div>
+    <div class="kc"><div class="kl">🎵 Spotify Followers</div><div class="kv" style="color:var(--eme)">162.7k</div><div class="kd p">▲ 4,403 · +3%</div></div>
+    <div class="kc"><div class="kl">🎵 Spotify Popularity</div><div class="kv" style="color:var(--eme)">65</div><div class="kd p">▲ 1 · +2%</div></div>
+    <div class="kc"><div class="kl">▶ YouTube Subs</div><div class="kv" style="color:var(--eme)">79.7k</div><div class="kd p">▲ 900 · +1%</div></div>
+    <div class="kc"><div class="kl">▶ Channel Views</div><div class="kv" style="color:var(--eme)">86.86M</div><div class="kd p">▲ 1.6M · +2%</div></div>
+    <div class="kc"><div class="kl">📸 Instagram</div><div class="kv" style="color:var(--n400)">1.03M</div><div class="kd n">▼ 760 · -0%</div></div>
+    <div class="kc"><div class="kl">🎵 TikTok Followers</div><div class="kv" style="color:var(--n400)">780.5k</div><div class="kd z">→ +100 · 0%</div></div>
+    <div class="kc"><div class="kl">♪ TikTok Likes</div><div class="kv" style="color:var(--eme)">15.7M</div><div class="kd p">▲ 100k · +1%</div></div>
+  </div>
+  ${concl('⚡','Señal más preocupante: -302,374 oyentes Spotify (-6%) mientras followers suben. Significa base fiel pero alcance orgánico cayendo — probablemente por pérdida de posición en playlists editoriales. YouTube es lo más saludable (+7.5M views en 90d). TikTok prácticamente congelado en followers pese a 15.7M likes acumulados: hay audiencia pasiva que no se convierte en seguidor activo.')}`;
+
+  // ── 4. SPOTIFY ───────────────────────────────
+  h+=`<div class="mnd" style="margin-top:4px">🎵 Resumen Spotify · Abr 2026</div>
+  <div class="kgrid mb14">
+    <div class="kc"><div class="kl">Monthly Listeners</div><div class="kv" style="color:var(--ind)">4.60M</div><div class="kd n">▼ 209.3k · -4.35% (90d)</div></div>
+    <div class="kc"><div class="kl">Followers</div><div class="kv" style="color:var(--eme)">162.7k</div><div class="kd p">▲ 15.1k · +10.21% (90d)</div></div>
+    <div class="kc"><div class="kl">Popularity Index</div><div class="kv" style="color:var(--amb)">65</div><div class="kd n">▼ 1 · -1.52% (90d)</div></div>
+    <div class="kc"><div class="kl">Playlist Reach</div><div class="kv" style="color:var(--ind)">26.52M</div><div class="kd n">▼ 207.8k · -0.79% (90d)</div></div>
+    <div class="kc"><div class="kl">Fan Conversion Rate</div><div class="kv" style="color:var(--eme)">3.54%</div><div class="kd p">▲ 0.47 · +15.31% (90d)</div></div>
+  </div>
+  <div class="card mb14">
+    <div class="ct">🎵 Top 6 Canciones Spotify · Popularidad</div>
+    ${[['Solcito','77',77],['Regalito','63',63],['Rayitos','60',60],['Botecito','57',57],['Plancito','55',55],['Flow Diferente','54',54]].map(([t,p,b],i)=>track(i+1,t,'Pop.',p,b*0.9,'var(--ind)')).join('')}
+  </div>
+  ${concl('🎵','Solcito sigue siendo el único track con popularidad 77 — excelente para Colombia. El resto del catálogo cae por debajo de 65. Buena noticia: Fan Conversion Rate subió +15.31% en 90d, quienes escuchan se vuelven seguidores. La prioridad es recuperar posición en playlists editoriales de Spotify Latam para recuperar los oyentes perdidos.')}`;
+
+  // ── 5. YOUTUBE ───────────────────────────────
+  h+=`<div class="mnd" style="margin-top:4px">▶ Resumen YouTube · Abr 2026</div>
+  <div class="kgrid mb14">
+    <div class="kc"><div class="kl">Suscriptores</div><div class="kv" style="color:var(--ros)">79.7k</div><div class="kd p">▲ 3.2k · +4.23% (90d)</div></div>
+    <div class="kc"><div class="kl">Channel Views</div><div class="kv" style="color:var(--ros)">86.86M</div><div class="kd p">▲ 7.5M · +9.51% (90d)</div></div>
+    <div class="kc"><div class="kl">Daily Views</div><div class="kv" style="color:var(--amb)">394.2k</div><div class="kd n">▼ 74.9k · -15.97% (90d)</div></div>
+    <div class="kc"><div class="kl">Monthly Views</div><div class="kv" style="color:var(--ind)">11.8M</div><div class="kd z">Abr 2026</div></div>
+  </div>
+  <div class="card mb14">
+    <div class="ct">▶ Top 6 Videos YouTube · Views</div>
+    ${[['Miguel Bueno x Juan Duque – Solcito','34.4M',100],['MARIA – Juan Duque','13.9M',40],['Juan Duque, Ryan Castro – Maria Remix','12.5M',36],['Juan Duque, Nanpa Básico – Ojálá','7.2M',21],['West Blanco, Juan Duque – Pensando En Ti','6.9M',20],['JUAN DUQUE – Lejos De Mis Ojos','4.8M',14]].map(([t,v,b],i)=>track(i+1,t,'Views',v,b*0.65,'var(--ros)')).join('')}
+  </div>
+  ${concl('▶','YouTube es la plataforma más saludable: subs y views totales creciendo. El problema es -15.97% en daily views: el canal vive del catálogo pasado (Solcito 34.4M domina). Con 86.86M views acumulados y 79.7k subs, el ratio subs/views es bajo — se necesita nuevo contenido audiovisual que reactive daily views y convierta espectadores en suscriptores.')}`;
+
+  // ── 6. INSTAGRAM + TIKTOK ────────────────────
+  h+=`<div class="mnd" style="margin-top:4px">📱 Instagram + TikTok Consolidado · Abr 2026</div>
+  <div class="g2 mb14">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span style="font-size:22px">📸</span><div class="ct" style="margin:0">Instagram</div></div>
+      <div class="kgrid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <div class="kc" style="padding:12px"><div class="kl">Seguidores</div><div class="kv" style="font-size:20px;color:var(--pink)">1.03M</div><div class="kd n">▼ 760 (mes)</div></div>
+        <div class="kc" style="padding:12px"><div class="kl">Cambio 90d</div><div class="kv" style="font-size:20px;color:var(--eme)">+1.6k</div><div class="kd p">+0.15%</div></div>
+      </div>
+      <div style="font-size:11px;color:var(--n600);display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;justify-content:space-between"><span>👩 Mujeres</span><strong style="color:var(--pink)">85.18%</strong></div>
+        <div style="display:flex;justify-content:space-between"><span>👨 Hombres</span><strong>14.82%</strong></div>
+        <div style="display:flex;justify-content:space-between"><span>🎯 Edad core</span><strong>25–34 (40%)</strong></div>
+        <div style="display:flex;justify-content:space-between"><span>🌍 Hispanic</span><strong>74.28%</strong></div>
+        <div style="display:flex;justify-content:space-between"><span>🗣 Spanish</span><strong>77.60%</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span style="font-size:22px">🎵</span><div class="ct" style="margin:0">TikTok</div></div>
+      <div class="kgrid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <div class="kc" style="padding:12px"><div class="kl">Seguidores</div><div class="kv" style="font-size:20px;color:var(--n900)">780.5k</div><div class="kd z">→ +100 (mes)</div></div>
+        <div class="kc" style="padding:12px"><div class="kl">Total Likes</div><div class="kv" style="font-size:20px;color:var(--eme)">15.7M</div><div class="kd p">▲ +452.9k (90d)</div></div>
+      </div>
+      <div style="font-size:11px;color:var(--n600);display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;justify-content:space-between"><span>👩 Mujeres</span><strong style="color:var(--pink)">74.09%</strong></div>
+        <div style="display:flex;justify-content:space-between"><span>👨 Hombres</span><strong>25.91%</strong></div>
+        <div style="display:flex;justify-content:space-between"><span>🎯 Edad core</span><strong>18–24 (38%)</strong></div>
+        <div style="display:flex;justify-content:space-between"><span>🇨🇴 Colombia</span><strong>50.84%</strong></div>
+        <div style="display:flex;justify-content:space-between"><span>🇻🇪 Venezuela</span><strong>7.86%</strong></div>
+      </div>
+    </div>
+  </div>
+  ${concl('📱','IG en caída marginal: 1M de seguidores pero -760 en el último mes. TikTok tiene ratio likes/seguidor altísimo (15.7M likes / 780k seguidores = 20x) — el contenido engancha pero no convierte en seguidor. Ambas plataformas necesitan consistencia: 3 piezas semanales ancladas a la gira y lanzamientos. El perfil unificado (mujer 25-34, hispanohablante) define el tono de todo el contenido.')}`;
+
+  // ── 7. AUDIENCIA TOTAL + CIUDADES ────────────
+  h+=`<div class="mnd" style="margin-top:4px">🌍 Audiencia Total y Ciudades · Abr 2026</div>
+  <div class="kgrid mb14" style="grid-template-columns:repeat(5,1fr)">
+    <div class="kc"><div class="kl">Total Audiencia</div><div class="kv" style="color:var(--br)">6.5M</div><div class="kd n">▼ 274.6k · -4.06%</div></div>
+    <div class="kc"><div class="kl">🎵 Spotify ML</div><div class="kv" style="color:var(--ind)">4.6M</div><div class="kd n">▼ 274.8k</div></div>
+    <div class="kc"><div class="kl">▶ YouTube Subs</div><div class="kv" style="color:var(--ros)">79.7k</div><div class="kd p">▲ 900</div></div>
+    <div class="kc"><div class="kl">📸 Instagram</div><div class="kv" style="color:var(--pink)">1.03M</div><div class="kd n">▼ 717</div></div>
+    <div class="kc"><div class="kl">🎵 TikTok</div><div class="kv" style="color:var(--n900)">780.5k</div><div class="kd z">→ 0%</div></div>
+  </div>
+  <div class="g3 mb14">
+    <div class="card">
+      <div class="ct">🎵 Top Ciudades · Spotify Monthly Listeners</div>
+      ${geoRow('🇨🇴','Bogotá','525.4k','3.7k▲',true)}
+      ${geoRow('🇨🇴','Medellín','266.4k','4.3k▼',false)}
+      ${geoRow('🇨🇱','Santiago','200.7k','1.8k▲',true)}
+      <div style="margin-top:10px;padding:8px 10px;background:rgba(227,30,36,.06);border-radius:10px;border-left:2px solid var(--br);font-size:10px;color:var(--n600);line-height:1.4">📌 Bogotá domina con 525k. Santiago crece. Medellín pierde. Apalancar Bogotá en la gira.</div>
+    </div>
+    <div class="card">
+      <div class="ct">▶ Top Ciudades · YouTube Views</div>
+      ${geoRow('🇨🇴','Bogotá','1.1M','400▲',true)}
+      ${geoRow('🇵🇪','Lima','374.7k','33.3k▼',false)}
+      ${geoRow('🇨🇱','Santiago','352.6k','20.9k▼',false)}
+      <div style="margin-top:10px;padding:8px 10px;background:rgba(227,30,36,.06);border-radius:10px;border-left:2px solid var(--br);font-size:10px;color:var(--n600);line-height:1.4">📌 Lima y Santiago pierden en YouTube. Activar contenido para Perú/Chile antes de la gira.</div>
+    </div>
+    <div class="card">
+      <div class="ct">📸 Top Ciudades · Instagram</div>
+      ${geoRow('🇨🇴','Medellín','136.6k','3.3k▼',false)}
+      ${geoRow('🇨🇴','Bogotá','32.2k','1.6k▼',false)}
+      ${geoRow('🇲🇽','México City','15.3k','587▼',false)}
+      <div style="margin-top:10px;padding:8px 10px;background:rgba(227,30,36,.06);border-radius:10px;border-left:2px solid var(--br);font-size:10px;color:var(--n600);line-height:1.4">📌 Todas las ciudades IG en descenso. Medellín = base fan más fuerte. CDMX = única ciudad no-COL relevante.</div>
+    </div>
+  </div>
+  <div class="g3 mb14">
+    <div class="card"><div class="ct">▶ YouTube · Demo</div>
+      <div style="font-size:11px;color:var(--n600);display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;justify-content:space-between"><span>👩 Mujeres</span><strong style="color:var(--ros)">55.35%</strong></div>
+        <div style="display:flex;justify-content:space-between"><span>👨 Hombres</span><strong>44.65%</strong></div>
+        <div style="height:1px;background:var(--ios-sep);margin:4px 0"></div>
+        ${[['🇨🇴 Colombia','59.86%'],['🇪🇸 España','6.22%'],['🇺🇸 USA','6.04%'],['🇪🇨 Ecuador','4.62%']].map(([c,p])=>`<div style="display:flex;justify-content:space-between"><span>${c}</span><strong>${p}</strong></div>`).join('')}
+      </div>
+    </div>
+    <div class="card"><div class="ct">📸 Instagram · Demo</div>
+      <div style="font-size:11px;color:var(--n600);display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;justify-content:space-between"><span>👩 Mujeres</span><strong style="color:var(--pink)">85.18%</strong></div>
+        <div style="display:flex;justify-content:space-between"><span>👨 Hombres</span><strong>14.82%</strong></div>
+        <div style="height:1px;background:var(--ios-sep);margin:4px 0"></div>
+        ${[['25–34','40%'],['18–24','33%'],['35–44','7%'],['Spanish','77.6%'],['English','11.98%']].map(([c,p])=>`<div style="display:flex;justify-content:space-between"><span>${c}</span><strong>${p}</strong></div>`).join('')}
+      </div>
+    </div>
+    <div class="card"><div class="ct">🎵 TikTok · Demo</div>
+      <div style="font-size:11px;color:var(--n600);display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;justify-content:space-between"><span>👩 Mujeres</span><strong style="color:var(--pink)">74.09%</strong></div>
+        <div style="display:flex;justify-content:space-between"><span>👨 Hombres</span><strong>25.91%</strong></div>
+        <div style="height:1px;background:var(--ios-sep);margin:4px 0"></div>
+        ${[['🇨🇴 Colombia','50.84%'],['🇻🇪 Venezuela','7.86%'],['🇺🇸 USA','5.42%'],['🇲🇽 México','5.38%']].map(([c,p])=>`<div style="display:flex;justify-content:space-between"><span>${c}</span><strong>${p}</strong></div>`).join('')}
+      </div>
+    </div>
+  </div>
+  ${concl('🌍','Audiencia total 6.5M en baja. Colombia domina en todas las plataformas (50-60%). Santiago, Lima y CDMX son los mercados prioritarios fuera de Colombia — los tres coinciden con la gira. USA con 5-6% en YouTube y TikTok es clave para la gira USA (Ago 2026). Perfil dominante universal: mujer hispana 25-34, español-hablante. Este perfil define el tono, el contenido y los horarios de publicación óptimos.')}`;
+
+  // ── 8. SNAPSHOT MENSUAL ─────────────────────
+  h+=`<div class="mnd" style="margin-top:4px">📅 Snapshots Mensuales · Histórico</div>
+  <div class="ic warn mb14"><span class="ic-ico">⏰</span><div><div class="ic-ttl">Actualizar el día 10 de cada mes</div><div class="ic-body">Descarga el Overview en chartmetric.com y registra aquí los nuevos valores para mantener el histórico de tendencias.</div></div></div>
+  <div class="card">
+    <div class="ct">Nuevo snapshot</div>
+    <div class="fr" style="flex-wrap:wrap">
+      <div class="fg"><label>Mes</label><input type="month" id="ind-fecha" value="${today.toISOString().slice(0,7)}"/></div>
+      <div class="fg"><label>Monthly Listeners</label><input type="number" id="ind-ml" placeholder="4600000"/></div>
+      <div class="fg"><label>Spotify Followers</label><input type="number" id="ind-ig" placeholder="162717"/></div>
+      <div class="fg"><label>TikTok Followers</label><input type="number" id="ind-tt" placeholder="780500"/></div>
+      <div class="fg"><label>Spotify Popularity</label><input type="number" id="ind-pop" placeholder="65"/></div>
+      <div class="fg"><label>CM Rank Global</label><input type="number" id="ind-cmr" placeholder="8148"/></div>
+      <button class="btn btn-p" onclick="addSnapshot()">+ Guardar</button>
+    </div>
+    <div id="snap-list"></div>
+  </div>`;
+
+  el.innerHTML=h;
+  renderSnapshots();
+
+  // ── Chart.js: Evolución Histórica ──────────
+  setTimeout(()=>{
+    const labels=["Dic '25","Ene '26","Feb '26","Mar '26","Abr '26"];
+    const mlData=[4.81,4.75,4.72,4.68,4.60];
+    const spFoll=[147.6,150.2,155.3,159.8,162.7];
+    const ytSubs=[75.4,76.1,77.2,78.8,79.7];
+    const ttFoll=[778.4,779.0,779.3,780.0,780.5];
+    const cmRank=[4500,5000,5800,6800,8148];
+
+    const baseOpts=(yLabel,inverse)=>({
+      responsive:true,
+      maintainAspectRatio:true,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{display:true,position:'top',labels:{font:{size:10},color:'#6B7280',boxWidth:12,padding:12}},
+        tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.parsed.y}`}}
+      },
+      scales:{
+        x:{grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{size:10},color:'#9CA3AF'}},
+        y:{
+          reverse:inverse||false,
+          grid:{color:'rgba(0,0,0,.05)'},
+          ticks:{font:{size:10},color:'#9CA3AF'},
+          title:{display:!!yLabel,text:yLabel||'',font:{size:9},color:'#9CA3AF'}
+        }
+      }
+    });
+
+    // ① Monthly Listeners hero chart
+    const c1=document.getElementById('chart-historico');
+    if(c1&&!c1._chart){
+      c1._chart=new Chart(c1,{
+        type:'line',
+        data:{
+          labels,
+          datasets:[{
+            label:'Monthly Listeners (M)',
+            data:mlData,
+            borderColor:'#E31E24',
+            backgroundColor:'rgba(227,30,36,.08)',
+            pointBackgroundColor:'#E31E24',
+            pointRadius:5,
+            pointHoverRadius:7,
+            borderWidth:2.5,
+            fill:true,
+            tension:.35
+          }]
+        },
+        options:{
+          ...baseOpts('Millones',false),
+          plugins:{
+            ...baseOpts().plugins,
+            legend:{display:false},
+            tooltip:{callbacks:{label:ctx=>`Monthly Listeners: ${ctx.parsed.y}M`}}
+          }
+        }
+      });
+    }
+
+    // ② Social followers chart (SP Followers + YT Subs + TikTok)
+    const c2=document.getElementById('chart-social');
+    if(c2&&!c2._chart){
+      c2._chart=new Chart(c2,{
+        type:'line',
+        data:{
+          labels,
+          datasets:[
+            {label:'SP Followers (k)',data:spFoll,borderColor:'#1DB954',backgroundColor:'rgba(29,185,84,.08)',pointBackgroundColor:'#1DB954',pointRadius:4,pointHoverRadius:6,borderWidth:2,fill:false,tension:.35},
+            {label:'YT Subs (k)',data:ytSubs,borderColor:'#FF0000',backgroundColor:'rgba(255,0,0,.08)',pointBackgroundColor:'#FF0000',pointRadius:4,pointHoverRadius:6,borderWidth:2,fill:false,tension:.35},
+            {label:'TikTok (k)',data:ttFoll,borderColor:'#69C9D0',backgroundColor:'rgba(105,201,208,.08)',pointBackgroundColor:'#69C9D0',pointRadius:4,pointHoverRadius:6,borderWidth:2,fill:false,tension:.35}
+          ]
+        },
+        options:baseOpts('Miles',false)
+      });
+    }
+
+    // ③ CM Rank chart (inverted — lower = better, so reverse scale)
+    const c3=document.getElementById('chart-rank');
+    if(c3&&!c3._chart){
+      c3._chart=new Chart(c3,{
+        type:'line',
+        data:{
+          labels,
+          datasets:[{
+            label:'CM Rank Global',
+            data:cmRank,
+            borderColor:'#6366F1',
+            backgroundColor:'rgba(99,102,241,.08)',
+            pointBackgroundColor:'#6366F1',
+            pointRadius:4,
+            pointHoverRadius:6,
+            borderWidth:2,
+            fill:true,
+            tension:.35
+          }]
+        },
+        options:{
+          ...baseOpts('Posición',true),
+          plugins:{
+            ...baseOpts().plugins,
+            legend:{display:false},
+            tooltip:{callbacks:{label:ctx=>`CM Rank: #${ctx.parsed.y.toLocaleString()}`}}
+          },
+          scales:{
+            x:{grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{size:10},color:'#9CA3AF'}},
+            y:{
+              reverse:true,
+              grid:{color:'rgba(0,0,0,.05)'},
+              ticks:{font:{size:10},color:'#9CA3AF',callback:v=>'#'+v.toLocaleString()},
+              title:{display:true,text:'Posición (↑ mejor)',font:{size:9},color:'#9CA3AF'}
+            }
+          }
+        }
+      });
+    }
+  },120);
+}
+function addSnapshot(){
+  const snap={
+    fecha:document.getElementById('ind-fecha').value,
+    ml:+document.getElementById('ind-ml').value||0,
+    ig:+document.getElementById('ind-ig').value||0,
+    tt:+document.getElementById('ind-tt').value||0,
+    pop:+document.getElementById('ind-pop').value||0,
+    cmr:+document.getElementById('ind-cmr').value||0
+  };
+  let snaps=JSON.parse(localStorage.getItem('cdm2_snaps')||'[]');
+  snaps.push(snap);
+  localStorage.setItem('cdm2_snaps',JSON.stringify(snaps));
+  renderSnapshots();
+  alert('Snapshot guardado ✓');
+}
+function renderSnapshots(){
+  const el=document.getElementById('snap-list');if(!el)return;
+  const snaps=JSON.parse(localStorage.getItem('cdm2_snaps')||'[]');
+  if(!snaps.length){el.innerHTML='<div style="font-size:11px;color:var(--n400);padding:12px 0">Aún no hay snapshots guardados. Agrega el primero arriba.</div>';return;}
+  const sorted=[...snaps].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  el.innerHTML=`<div style="margin-top:14px"><div class="ct">Historial · ${sorted.length} snapshots</div><div class="tw"><table><thead><tr><th>Mes</th><th>Monthly Listeners</th><th>SP Followers</th><th>TikTok Flwrs</th><th>Pop.</th><th>CM Rank</th></tr></thead><tbody>${sorted.map(s=>`<tr><td><strong>${s.fecha}</strong></td><td>${fmtNum(s.ml)||'—'}</td><td>${fmtNum(s.ig)||'—'}</td><td>${fmtNum(s.tt)||'—'}</td><td>${s.pop||'—'}</td><td>${s.cmr?'#'+fmtNum(s.cmr):'—'}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
+// ═══════════════════════════════════════════════
+// TAB 5: PIPELINE A&R
+// ═══════════════════════════════════════════════
+let PIPELINE=[];
+const PIPE_COLS=['Idea','En producción','Demo listo','Mezcla','Master','Entregado'];
+const PIPE_COLORS={Idea:'var(--n400)','En producción':'var(--ind)','Demo listo':'var(--amb)',Mezcla:'var(--pink)',Master:'var(--eme)',Entregado:'#666'};
+function initPipeline(){PIPELINE=JSON.parse(localStorage.getItem('cdm2_pipeline')||'[]');renderPipeline();}
+function addTrackPipeline(){
+  const ttl=document.getElementById('ar-ttl').value.trim();
+  if(!ttl){alert('Escribe el título del track.');return;}
+  const t={id:genId('T',PIPELINE),titulo:ttl,productor:document.getElementById('ar-prod').value.trim(),feat:document.getElementById('ar-feat').value.trim(),estado:document.getElementById('ar-est').value,bpm:document.getElementById('ar-bpm').value||'',confianza:document.getElementById('ar-conf').value,fecha:now8601()};
+  PIPELINE.push(t);localStorage.setItem('cdm2_pipeline',JSON.stringify(PIPELINE));
+  document.getElementById('ar-ttl').value='';document.getElementById('ar-prod').value='';document.getElementById('ar-feat').value='';document.getElementById('ar-bpm').value='';
+  renderPipeline();
+}
+function deleteTrack(id){if(!confirm('¿Eliminar track?'))return;PIPELINE=PIPELINE.filter(x=>x.id!==id);localStorage.setItem('cdm2_pipeline',JSON.stringify(PIPELINE));renderPipeline();}
+function renderPipeline(){
+  const el=document.getElementById('pipeline-kanban');
+  let html=`<div class="kan">`;
+  PIPE_COLS.forEach(col=>{
+    const tracks=PIPELINE.filter(t=>t.estado===col);
+    html+=`<div class="kcol"><div class="kcol-ttl" style="color:${PIPE_COLORS[col]}">${col} <span style="font-size:9px;color:var(--n400)">(${tracks.length})</span></div>`;
+    if(!tracks.length)html+=`<div style="font-size:10px;color:var(--n400);text-align:center;padding:12px">Vacío</div>`;
+    tracks.forEach(t=>{
+      html+=`<div class="kcard">
+        <div class="kcard-ttl">${esc(t.titulo)}</div>
+        <div class="kcard-sub">${t.feat?`ft. ${esc(t.feat)}<br>`:''}${t.productor?`Prod: ${esc(t.productor)}<br>`:''}${t.bpm?`${t.bpm} BPM · `:''}Confianza: ${esc(t.confianza)}
+        <br><button class="btn-del" style="margin-top:5px;font-size:9px;background:none;border:none;cursor:pointer;color:var(--ros)" onclick="deleteTrack('${t.id}')">✕ eliminar</button>
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  });
+  html+=`</div>`;
+  if(!PIPELINE.length)html+=`<div class="emp"><div class="eico">🎵</div><p>Agrega tracks del EP VERRACO VIBES al pipeline.</p></div>`;
+  el.innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════
+// TAB 6: CATÁLOGO
+// ═══════════════════════════════════════════════
+let chartYT=null,chartFmt=null;
+function initCatalogo(){
+  // Track grid
+  const grid=document.getElementById('track-grid');
+  grid.innerHTML=TRACKS.map(t=>`
+    <div class="tkc ${t.status}">
+      <div class="tk-ttl">${esc(t.titulo)}</div>
+      <div class="tk-ft">${t.feat?`ft. ${esc(t.feat)}`:t.formato?`[${t.formato}]`:'Single'}</div>
+      ${t.yt?`<div class="tk-v">${fmtNum(t.yt)}</div><div class="tk-vl">YouTube views</div>`:`<div style="font-size:10px;color:var(--n400)">Sin datos aún</div>`}
+      <div style="margin-top:6px"><span class="badge b-${t.status}">${t.status}</span></div>
+    </div>`).join('');
+  // Charts
+  setTimeout(()=>{
+    const topTracks=TRACKS.filter(t=>t.yt>0).slice(0,6);
+    const c1=document.getElementById('chart-yt');
+    if(c1&&!chartYT){
+      chartYT=new Chart(c1,{type:'bar',data:{
+        labels:topTracks.map(t=>t.titulo.length>14?t.titulo.slice(0,14)+'…':t.titulo),
+        datasets:[{data:topTracks.map(t=>t.yt/1000000),backgroundColor:['#EC4899','#6366F1','#6366F1','#6366F1','#6366F1','#6366F1'],borderRadius:8,borderSkipped:false}]
+      },options:{plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+'M',font:{size:10}},grid:{color:'rgba(0,0,0,.04)'}},x:{ticks:{font:{size:9}},grid:{display:false}}},responsive:true,maintainAspectRatio:false}});
+    }
+    const fmts={single:0,EP:0,album:0};
+    TRACKS.forEach(t=>fmts[t.formato||'single']++);
+    const c2=document.getElementById('chart-formato');
+    if(c2&&!chartFmt){
+      chartFmt=new Chart(c2,{type:'doughnut',data:{
+        labels:['Singles','EP','Álbum'],
+        datasets:[{data:[fmts.single,fmts.EP,fmts.album],backgroundColor:['#6366F1','#EC4899','#10B981'],borderWidth:3,borderColor:'#fff'}]
+      },options:{plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12}}},cutout:'60%',responsive:true,maintainAspectRatio:false}});
+    }
+  },150);
+}
+
+// ═══════════════════════════════════════════════
+// TAB 7: FANS
+// ═══════════════════════════════════════════════
+async function loadFans(){
+  const el=document.getElementById('fans-content');
+  el.innerHTML='<div class="load"><div class="spin"></div> Leyendo base de fans desde Drive...</div>';
+  try{
+    const res=await mcpReadFile(FANS_ID);
+    const content=res&&res.fileContent?res.fileContent:'';
+    renderFans(content);
+  }catch(e){
+    renderFansStatic();
+  }
+}
+function parseFansText(text){
+  const sheets=text.split(/\n\n---+\n\n|\n---+\n/);
+  let total=0,closeFriends=0,gdpr=0,leads=0;
+  const cities={};const countries={};
+  sheets.forEach(sheet=>{
+    const lines=sheet.trim().split('\n').filter(Boolean);
+    if(!lines.length)return;
+    // detect header
+    const header=lines[0];
+    const isCF=header.toLowerCase().includes('timestamp')||header.toLowerCase().includes('close');
+    if(!isCF){total=Math.max(total,lines.length-1);}
+    else{
+      lines.slice(1).forEach(line=>{
+        const cols=line.split(/\t|,(?=(?:[^"]*"[^"]*")*[^"]*$)/);
+        closeFriends++;
+        const consentCol=cols[10]||cols[9]||'';if(consentCol.toLowerCase().includes('sí')||consentCol.toLowerCase().includes('si')||consentCol==='TRUE')gdpr++;
+        const yCF=cols[11]||cols[10]||'';if(yCF.toLowerCase().includes('no')||yCF==='FALSE')leads++;
+        const city=(cols[8]||'').trim().replace(/^"|"$/g,'');
+        const country=(cols[7]||'').trim().replace(/^"|"$/g,'');
+        if(city&&city.length>1)cities[city]=(cities[city]||0)+1;
+        if(country&&country.length>1)countries[country]=(countries[country]||0)+1;
+      });
+    }
+  });
+  return{total,closeFriends,gdpr,leads,cities,countries};
+}
+function renderFans(content){
+  let stats;
+  try{stats=parseFansText(content);}catch(e){stats=null;}
+  if(!stats||!stats.closeFriends){renderFansStatic();return;}
+  renderFansWithStats(stats);
+}
+function renderFansStatic(){
+  // fallback with known data from doc
+  renderFansWithStats({total:290,closeFriends:110,gdpr:85,leads:22,cities:{Medellín:30,Bogotá:25,Cali:8,Manizales:5,'Ciudad de México':7,Guadalajara:4,'San José':3,Quito:3,Lima:2,Madrid:2},countries:{Colombia:68,México:12,'Costa Rica':5,Ecuador:3,Perú:2,España:2,Chile:2,Guatemala:2,Venezuela:1,'Rep. Dominicana':1,USA:2}});
+}
+function renderFansWithStats(s){
+  const el=document.getElementById('fans-content');
+  const topCities=Object.entries(s.cities).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const topCountries=Object.entries(s.countries).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxC=topCities[0]?topCities[0][1]:1;
+  // Gira crosscheck
+  const giraFans=GIRA_PARADAS.map(p=>{
+    const fansPais=s.countries[p.pais]||0;
+    return {...p,fans:fansPais};
+  });
+  el.innerHTML=`
+    <div class="kgrid">
+      <div class="kc"><div class="kl">Total fans registrados</div><div class="kv" style="color:var(--ind)">${s.total}</div><div class="kd z">Base histórica</div></div>
+      <div class="kc"><div class="kl">Close Friends activos</div><div class="kv" style="color:var(--pink)">${s.closeFriends}</div><div class="kd z">Desde 13 Apr 2026</div></div>
+      <div class="kc"><div class="kl">Consentimiento GDPR</div><div class="kv" style="color:var(--eme)">${s.gdpr}</div><div class="kd z">Aptos para comunicación</div></div>
+      <div class="kc"><div class="kl">Leads calientes</div><div class="kv" style="color:var(--amb)">${s.leads}</div><div class="kd z">Firmaron, no están en CF</div></div>
+    </div>
+    <div class="g2 mb14">
+      <div class="card">
+        <div class="ct">Top ciudades · Close Friends</div>
+        ${topCities.map(([c,n])=>`<div class="geo-bar"><div class="geo-lbl">${esc(c)}</div><div class="geo-fill" style="width:${Math.round((n/maxC)*120)}px"></div><div class="geo-cnt">${n}</div></div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="ct">Por país</div>
+        ${topCountries.map(([c,n])=>`<div class="geo-bar"><div class="geo-lbl">${esc(c)}</div><div class="geo-fill" style="width:${Math.round((n/(topCountries[0][1]||1))*120)}px;background:var(--pink)"></div><div class="geo-cnt">${n}</div></div>`).join('')}
+      </div>
+    </div>
+    <div class="card mb14">
+      <div class="ct">Cruce con paradas de gira · fans detectados por país</div>
+      <div class="tw"><table>
+        <thead><tr><th>Ciudad</th><th>País</th><th>Fecha</th><th>Fans en ese país</th></tr></thead>
+        <tbody>${giraFans.map(p=>`<tr><td>${esc(p.ciudad)}</td><td>${esc(p.pais)}</td><td>${p.fecha}</td><td><span style="font-weight:800;color:var(--ind)">${p.fans}</span></td></tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+    <div class="ic warn"><span class="ic-ico">⚠️</span><div><div class="ic-ttl">Privacidad</div><div class="ic-body">Datos sensibles (cédulas, correos). No exportar fuera del Drive del proyecto. Comunicaciones masivas solo a quienes tienen consentimiento GDPR explícito.</div></div></div>`;
+}
+
+// ═══════════════════════════════════════════════
+// TAB 8: PR & BIO
+// ═══════════════════════════════════════════════
+function renderPRStatic(){
+  // Already rendered in HTML, just load files
+}
+async function loadPRFiles(){
+  const el=document.getElementById('pr-files');
+  el.innerHTML='<div class="load"><div class="spin"></div> Cargando biblioteca...</div>';
+  try{
+    const res=await mcpSearchFiles("parentId = '1AkaIuoT7As7jeA5_E5I-Pk1haXRX6sLh'",50);
+    const files=(res&&res.files)||[];
+    if(files.length){renderPRFilesList(files);}else{renderPRFilesSeed();}
+  }catch(e){renderPRFilesSeed();}
+}
+function renderPRFilesList(files){
+  const sorted=[...files].sort((a,b)=>b.modifiedTime.localeCompare(a.modifiedTime));
+  let byYear={};
+  sorted.forEach(f=>{const y=f.modifiedTime.slice(0,4);if(!byYear[y])byYear[y]=[];byYear[y].push(f);});
+  let html='';
+  Object.keys(byYear).sort().reverse().forEach(y=>{
+    html+=`<div class="mnd">${y}</div>`;
+    byYear[y].forEach(f=>{
+      const tipo=f.mimeType&&f.mimeType.includes('pdf')?'pdf':f.mimeType&&f.mimeType.includes('word')?'docx':f.mimeType&&f.mimeType.includes('folder')?'folder':'file';
+      if(tipo==='folder')return;
+      html+=`<div class="fi">
+        <span class="fi-ico">${fileIcon(tipo)}</span>
+        <div style="flex:1;min-width:0">
+          <div class="fi-nm">${esc(f.title)}</div>
+          <div class="fi-dt">${f.modifiedTime.slice(0,10)}</div>
+        </div>
+        <a class="fc-open" href="${esc(f.viewUrl)}" target="_blank" onclick="event.stopPropagation()" style="white-space:nowrap;flex-shrink:0">Abrir ↗</a>
+      </div>`;
+    });
+  });
+  document.getElementById('pr-files').innerHTML=html||'<div class="emp"><p>No se encontraron archivos.</p></div>';
+}
+function renderPRFilesSeed(){
+  let byYear={};
+  COMUNICADOS_SEED.forEach(c=>{const y=c.fecha.slice(0,4);if(!byYear[y])byYear[y]=[];byYear[y].push(c);});
+  let html='';
+  Object.keys(byYear).sort().reverse().forEach(y=>{
+    html+=`<div class="mnd">${y}</div>`;
+    byYear[y].forEach(c=>{
+      const url=c.viewUrl||`https://drive.google.com/file/d/${c.id}/view`;
+      html+=`<div class="fi">
+        <span class="fi-ico">${fileIcon(c.tipo)}</span>
+        <div style="flex:1;min-width:0">
+          <div class="fi-nm">${esc(c.titulo)}</div>
+          <div class="fi-dt">${c.fecha}</div>
+        </div>
+        <a class="fc-open" href="${esc(url)}" target="_blank" onclick="event.stopPropagation()" style="white-space:nowrap;flex-shrink:0">Abrir ↗</a>
+      </div>`;
+    });
+  });
+  document.getElementById('pr-files').innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════
+// TAB 9: DRIVE — CARPETAS RECIENTES
+// ═══════════════════════════════════════════════
+// Known parent folder names for context labels
+const PARENT_NAMES={
+  '1Rcr6WaadZssmU8YMW3p21_E93ONZ3qnl':'Audiovisual 2026',
+  '11ewq8beAuW8KTPjj0F7yt7YCgGbjKAMp':'FOTOS PRO',
+  '1KOoxL-KtqjorXLcUVhzZzHNtFV6-mX1S':'ESTUDIO',
+  '10vW0PlptdD6ZfNr9SL_xp2LclXFnwxTf':'GIRA 2026',
+  '1UAYrvRpt1PQRvUoOtpbBg-ArmZP7maPx':'RODAJE (Gira 2026)',
+  '1zcjGQKLgzupc3JnWGlw0jPRRCowEjafD':'RECURSOS & BORRADORES',
+  '1ubikTN1JvArb76DuDXyzBn3L2_zFgOuc':'RODAJES & LANZAMIENTOS',
+  '1rvprdrHe70KpR2_vrxHs0G9yLtPjIrkH':'MICROTDH',
+  '1rEh-oOxAZj1rDYCwrWrqiwX1iTYKVVli':'OTROS (Audiovisual 2026)',
+  '14wXZqDlNXAKSjdXuKAUrr11dKioBf5Ry':'DATOS',
+  '194_aXv0coxqFXUpTR07VmLJ5_uvdtqMY':'09.05.26 SOG',
+  '10NFLG6aCvYdcVHrUFZ6zoNK-JR1Ibd1x':'RODAJES',
+};
+// Seed data fetched 2026-05-10 (sorted by createdTime desc)
+const DRIVE_FOLDERS_SEED=[
+  {id:'14QvGkQ8ukhc-wmcKJKrdujY3oVMDj3jE',title:'META',createdTime:'2026-05-10T03:34:46Z',parentId:'1rEh-oOxAZj1rDYCwrWrqiwX1iTYKVVli',viewUrl:'https://drive.google.com/drive/folders/14QvGkQ8ukhc-wmcKJKrdujY3oVMDj3jE'},
+  {id:'1jlUH-xegy3Rf3SxOt8U0HMA8I44EFdaX',title:'FOTOGRAFIAS',createdTime:'2026-05-10T00:00:50Z',parentId:'194_aXv0coxqFXUpTR07VmLJ5_uvdtqMY',viewUrl:'https://drive.google.com/drive/folders/1jlUH-xegy3Rf3SxOt8U0HMA8I44EFdaX'},
+  {id:'194_aXv0coxqFXUpTR07VmLJ5_uvdtqMY',title:'09.05.26 SOG',createdTime:'2026-05-10T00:00:39Z',parentId:'1KOoxL-KtqjorXLcUVhzZzHNtFV6-mX1S',viewUrl:'https://drive.google.com/drive/folders/194_aXv0coxqFXUpTR07VmLJ5_uvdtqMY'},
+  {id:'1zcjGQKLgzupc3JnWGlw0jPRRCowEjafD',title:'RECURSOS & BORRADORES',createdTime:'2026-05-08T05:21:32Z',parentId:'1UAYrvRpt1PQRvUoOtpbBg-ArmZP7maPx',viewUrl:'https://drive.google.com/drive/folders/1zcjGQKLgzupc3JnWGlw0jPRRCowEjafD'},
+  {id:'194WVmGsw5fEQNUlYhUjun6sengFJlD7L',title:'_test_carpeta_nueva',createdTime:'2026-05-07T19:42:02Z',parentId:'1Rcr6WaadZssmU8YMW3p21_E93ONZ3qnl',viewUrl:'https://drive.google.com/drive/folders/194WVmGsw5fEQNUlYhUjun6sengFJlD7L'},
+  {id:'1UAYrvRpt1PQRvUoOtpbBg-ArmZP7maPx',title:'RODAJE',createdTime:'2026-05-01T02:16:44Z',parentId:'10vW0PlptdD6ZfNr9SL_xp2LclXFnwxTf',viewUrl:'https://drive.google.com/drive/folders/1UAYrvRpt1PQRvUoOtpbBg-ArmZP7maPx'},
+  {id:'10vW0PlptdD6ZfNr9SL_xp2LclXFnwxTf',title:'GIRA 2026',createdTime:'2026-04-29T16:51:48Z',parentId:'1Rcr6WaadZssmU8YMW3p21_E93ONZ3qnl',viewUrl:'https://drive.google.com/drive/folders/10vW0PlptdD6ZfNr9SL_xp2LclXFnwxTf'},
+  {id:'1YISM1zmzyTwC9U1lsDVqsNrSzhup3kMa',title:'NICOLE X MACHO 20.04.26',createdTime:'2026-04-20T19:28:12Z',parentId:'11ewq8beAuW8KTPjj0F7yt7YCgGbjKAMp',viewUrl:'https://drive.google.com/drive/folders/1YISM1zmzyTwC9U1lsDVqsNrSzhup3kMa'},
+  {id:'1R1jBVczg3kqzXl5UQwxGiDWQwCobVpPm',title:'CLIPS',createdTime:'2026-03-25T16:54:04Z',parentId:'1rvprdrHe70KpR2_vrxHs0G9yLtPjIrkH',viewUrl:'https://drive.google.com/drive/folders/1R1jBVczg3kqzXl5UQwxGiDWQwCobVpPm'},
+  {id:'1rvprdrHe70KpR2_vrxHs0G9yLtPjIrkH',title:'MICROTDH',createdTime:'2026-03-24T19:08:51Z',parentId:'1ubikTN1JvArb76DuDXyzBn3L2_zFgOuc',viewUrl:'https://drive.google.com/drive/folders/1rvprdrHe70KpR2_vrxHs0G9yLtPjIrkH'},
+  {id:'11ewq8beAuW8KTPjj0F7yt7YCgGbjKAMp',title:'FOTOS PRO',createdTime:'2026-02-06T22:49:32Z',parentId:'1Rcr6WaadZssmU8YMW3p21_E93ONZ3qnl',viewUrl:'https://drive.google.com/drive/folders/11ewq8beAuW8KTPjj0F7yt7YCgGbjKAMp'},
+  {id:'1rEh-oOxAZj1rDYCwrWrqiwX1iTYKVVli',title:'OTROS',createdTime:'2026-02-05T02:29:49Z',parentId:'1Rcr6WaadZssmU8YMW3p21_E93ONZ3qnl',viewUrl:'https://drive.google.com/drive/folders/1rEh-oOxAZj1rDYCwrWrqiwX1iTYKVVli'},
+  {id:'1ubikTN1JvArb76DuDXyzBn3L2_zFgOuc',title:'RODAJES & LANZAMIENTOS',createdTime:'2026-01-18T00:27:38Z',parentId:'1Rcr6WaadZssmU8YMW3p21_E93ONZ3qnl',viewUrl:'https://drive.google.com/drive/folders/1ubikTN1JvArb76DuDXyzBn3L2_zFgOuc'},
+  {id:'1KOoxL-KtqjorXLcUVhzZzHNtFV6-mX1S',title:'ESTUDIO',createdTime:'2026-01-14T18:32:58Z',parentId:'1Rcr6WaadZssmU8YMW3p21_E93ONZ3qnl',viewUrl:'https://drive.google.com/drive/folders/1KOoxL-KtqjorXLcUVhzZzHNtFV6-mX1S'},
+];
+function folderAgeLabel(createdTime){
+  const now=new Date();
+  const created=new Date(createdTime);
+  const diffMs=now-created;
+  const diffDays=Math.floor(diffMs/(1000*60*60*24));
+  if(diffDays===0)return{label:'HOY',cls:'today'};
+  if(diffDays===1)return{label:'AYER',cls:'yesterday'};
+  if(diffDays<=7)return{label:`${diffDays}d`,cls:'recent'};
+  if(diffDays<=30)return{label:`${Math.floor(diffDays/7)}sem`,cls:'older'};
+  return{label:`${Math.floor(diffDays/30)}mes`,cls:'older'};
+}
+function renderDriveFolders(folders,source){
+  if(!folders||!folders.length){
+    document.getElementById('drive-content').innerHTML='<div class="emp"><div class="eico">📁</div><p>No se encontraron carpetas.</p></div>';
+    return;
+  }
+  const qty=parseInt((document.getElementById('drive-qty')||{}).value||25);
+  const sorted=[...folders].sort((a,b)=>b.createdTime.localeCompare(a.createdTime)).slice(0,qty);
+  // Group by day
+  const byDay={};
+  sorted.forEach(f=>{
+    const day=f.createdTime.slice(0,10);
+    if(!byDay[day])byDay[day]=[];
+    byDay[day].push(f);
+  });
+  const today=now8601();
+  const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+  let html=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+    <div class="sp"><span class="sn" style="color:var(--ind)">${sorted.length}</span>carpetas</div>
+    <div style="margin-left:auto;font-size:9px;color:var(--n400);font-weight:600">${source}</div>
+  </div>`;
+  Object.keys(byDay).sort().reverse().forEach(day=>{
+    const dayLabel=day===today?'HOY — '+day:day===yesterday?'AYER — '+day:day;
+    html+=`<div class="drive-day-label">${dayLabel}</div><div class="fcgrid">`;
+    byDay[day].forEach(f=>{
+      const age=folderAgeLabel(f.createdTime);
+      const parent=PARENT_NAMES[f.parentId]||'';
+      const timeStr=new Date(f.createdTime).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+      html+=`<div class="fc" onclick="window.open('${esc(f.viewUrl)}','_blank')">
+        <div class="fc-age ${age.cls}">${age.label}</div>
+        <span class="fc-ico">📁</span>
+        <div class="fc-nm">${esc(f.title)}</div>
+        ${parent?`<div class="fc-parent">↳ ${esc(parent)}</div>`:''}
+        <div class="fc-dt">${day} · ${timeStr}</div>
+        <a class="fc-open" href="${esc(f.viewUrl)}" target="_blank" onclick="event.stopPropagation()">Abrir en Drive ↗</a>
+      </div>`;
+    });
+    html+=`</div>`;
+  });
+  document.getElementById('drive-content').innerHTML=html;
+}
+async function loadDrive(){
+  const el=document.getElementById('drive-content');
+  // Render seed immediately
+  const cached=JSON.parse(localStorage.getItem('cdm2_drive_cache')||'null');
+  renderDriveFolders(cached||DRIVE_FOLDERS_SEED, cached?'Caché guardado':'Datos del 2026-05-10');
+  // Refresh from MCP in background
+  try{
+    el.insertAdjacentHTML('afterbegin','<div id="drive-sync-bar" style="font-size:10px;color:var(--n400);padding:6px 0 12px;display:flex;align-items:center;gap:6px"><div class="spin" style="width:12px;height:12px;border-width:2px"></div>Sincronizando carpetas desde Drive...</div>');
+    const res=await Promise.race([
+      mcpSearchFiles("mimeType = 'application/vnd.google-apps.folder'",50),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),15000))
+    ]);
+    const folders=(res&&res.files)||[];
+    if(folders.length){
+      localStorage.setItem('cdm2_drive_cache',JSON.stringify(folders));
+      localStorage.setItem('cdm2_drive_ts',new Date().toISOString());
+      const ts=new Date().toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+      renderDriveFolders(folders,'Google Drive · '+ts);
+    }
+  }catch(e){
+    const bar=document.getElementById('drive-sync-bar');
+    if(bar)bar.innerHTML=`<span style="color:var(--amb)">⚠ Sin conexión al Drive — mostrando datos guardados</span>`;
+  }
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  initPendientes();
+  updateBadge();
+  document.getElementById('last-sync').textContent=new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+});
+</script>
+</body>
+</html>
